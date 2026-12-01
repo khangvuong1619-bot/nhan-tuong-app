@@ -544,10 +544,9 @@
             <label for="inputModelName" class="block font-bold mb-1">Model Gemini ưu tiên:</label>
             <select id="inputModelName" class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion">
               <option value="gemini-3.8-flash">gemini-3.8-flash (Mới nhất — Khuyên dùng)</option>
-              <option value="gemini-3.7-flash">gemini-3.7-flash (Ổn định)</option>
-              <option value="gemini-3.6-flash">gemini-3.6-flash (Nhanh)</option>
-              <option value="gemini-3.5-flash">gemini-3.5-flash (Tiêu chuẩn)</option>
-              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Siêu nhẹ)</option>
+              <option value="gemini-3.6-flash">gemini-3.6-flash (Cân bằng tốc độ & phân tích)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Nhanh, nhẹ)</option>
+              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Dự phòng siêu nhẹ)</option>
             </select>
           </div>
           <div>
@@ -1290,11 +1289,26 @@ create policy "Cho phep tai anh ho so"
     }
 
     // ==================== 7. KẾT NỐI GEMINI AI (GEMINI 3.8 FLASH + DỰ PHÒNG THÔNG MINH) ====================
-    const VALID_MODELS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+    const VALID_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 
     function getActiveModelName() {
       const saved = safeGet('nhan_tuong_gemini_model', 'gemini-3.8-flash').trim();
       return VALID_MODELS.includes(saved) ? saved : 'gemini-3.8-flash';
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        return await fetch(url, { ...options, signal: controller ? controller.signal : undefined });
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error(`Hết thời gian chờ (${Math.round(timeoutMs / 1000)}s) khi kết nối máy chủ`);
+        }
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
     }
 
     function getSupabaseHeaders(key) {
@@ -1325,14 +1339,14 @@ create policy "Cho phep tai anh ho so"
         let lastProxyErr = null;
         for (let attempt = 0; attempt <= maxRetries; attempt++) {
           try {
-            const res = await fetch(customProxy, { method: 'POST', headers, body: JSON.stringify(payload) });
+            const res = await fetchWithTimeout(customProxy, { method: 'POST', headers, body: JSON.stringify(payload) }, 14000);
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
             data._usedModel = 'Proxy AI';
             return data;
           } catch (err) {
             lastProxyErr = err;
-            if (attempt < maxRetries) await new Promise(r => setTimeout(r, 900 * (attempt + 1)));
+            if (attempt < maxRetries) await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
           }
         }
         throw lastProxyErr || new Error('Không thể kết nối Proxy AI');
@@ -1352,7 +1366,7 @@ create policy "Cho phep tai anh ho so"
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(activeKey)}`;
         for (let attempt = 0; attempt <= maxRetries; attempt++) {
           try {
-            const res = await fetch(apiUrl, { method: 'POST', headers, body: JSON.stringify(payload) });
+            const res = await fetchWithTimeout(apiUrl, { method: 'POST', headers, body: JSON.stringify(payload) }, 12000);
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
               const msg = data?.error?.message || `HTTP ${res.status}`;
@@ -1362,7 +1376,7 @@ create policy "Cho phep tai anh ho so"
                 errObj.fatal = true;
                 throw errObj;
               }
-              const shouldTryNextModel = res.status === 404 || res.status === 429 || res.status === 503 || /not found|no longer available|overloaded|high demand/i.test(msg);
+              const shouldTryNextModel = res.status === 404 || res.status === 429 || res.status === 503 || /not found|no longer available|overloaded|high demand|quota/i.test(msg);
               errObj.skipRetries = shouldTryNextModel;
               throw errObj;
             }
@@ -1373,7 +1387,7 @@ create policy "Cho phep tai anh ho so"
             if (!firstMeaningfulErr) firstMeaningfulErr = err;
             if (err.fatal) throw err;
             if (err.skipRetries) break;
-            if (attempt < maxRetries) await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+            if (attempt < maxRetries) await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
           }
         }
       }
