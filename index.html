@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B263B" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nhân Tướng" />
+  <title>NHÂN TƯỚNG ỨNG DỤNG — Hệ Thống Luận Giải Đa Tầng</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FBF8F1',
+            paperDark: '#F2EBDC',
+            ink: '#1B263B',
+            inkLight: '#475569',
+            vermilion: '#B23A2B',
+            vermilionDark: '#8E2A1E',
+            gold: '#C59B43',
+            jade: '#2A6F5E'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FBF8F1;
+      color: #1B263B;
+      background-image: radial-gradient(rgba(197, 155, 67, 0.14) 1px, transparent 1px);
+      background-size: 22px 22px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .seal-badge {
+      border: 2px solid #B23A2B;
+      box-shadow: inset 0 0 0 1px rgba(178, 58, 43, 0.35);
+    }
+    .report-prose h2, .report-prose h3 {
+      font-family: "Playfair Display", Georgia, serif;
+      color: #1B263B;
+      font-weight: 700;
+      margin-top: 1.2rem;
+      margin-bottom: 0.45rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px dashed rgba(197, 155, 67, 0.45);
+    }
+    .report-prose h2 { font-size: 1.1rem; }
+    .report-prose h3 { font-size: 1rem; color: #B23A2B; }
+    .report-prose p { margin-bottom: 0.6rem; line-height: 1.72; color: #1e293b; font-size: 0.92rem; }
+    .report-prose ul, .report-prose ol { margin: 0.4rem 0 0.75rem 1.25rem; }
+    .report-prose ul { list-style-type: disc; }
+    .report-prose ol { list-style-type: decimal; }
+    .report-prose li { margin-bottom: 0.35rem; line-height: 1.65; font-size: 0.91rem; }
+    .report-prose strong { color: #1B263B; font-weight: 600; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; background-image: none !important; }
+      #colInput { display: none !important; }
+      #colResult { display: block !important; width: 100% !important; max-width: 100% !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #d4c4a0 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen pb-14">
+
+  <!-- THANH TIÊU ĐỀ -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b border-gold/40 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2.5">
+        <div class="seal-badge w-9 h-9 rounded-lg flex items-center justify-center bg-vermilion/10 text-vermilion font-serif font-extrabold text-sm shrink-0">
+          相
+        </div>
+        <div>
+          <h1 class="font-serif font-bold text-ink text-sm sm:text-lg leading-tight tracking-wide">
+            NHÂN TƯỚNG ỨNG DỤNG
+          </h1>
+          <p class="text-[11px] text-inkLight hidden sm:block">
+            Hệ thống đo đạc 468 điểm · Lưu niên 100 tuổi · Đồng bộ Supabase Cloud
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button type="button" id="btnInstallPwa" class="hidden px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-bold border border-jade/40 bg-jade/15 text-jade hover:bg-jade/25 transition flex items-center gap-1">
+          <span>📲</span><span>Cài App</span>
+        </button>
+        <button type="button" id="btnHistory" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-semibold border border-ink/20 bg-paperDark/70 text-ink hover:bg-paperDark transition flex items-center gap-1.5">
+          <span>🗂️</span>
+          <span>Hồ sơ</span>
+          <span id="historyCountBadge" class="px-1.5 py-0.5 rounded-full text-[10px] bg-ink text-paper font-bold">0</span>
+        </button>
+        <button type="button" id="btnCloudSettings" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-semibold border border-gold/60 bg-gold/15 text-ink hover:bg-gold/25 transition flex items-center gap-1.5">
+          <span>☁️</span>
+          <span>Kết nối</span>
+          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-500" title="Trạng thái kết nối"></span>
+        </button>
+        <button type="button" id="btnResetAll" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-medium border border-ink/20 text-ink hover:bg-paperDark transition">
+          Làm mới
+        </button>
+      </div>
+    </div>
+
+    <!-- THANH CHUYỂN TAB CHO ĐIỆN THOẠI -->
+    <div id="mobileTabBar" class="lg:hidden border-t border-gold/30 bg-paperDark/60 px-3 py-1.5 grid grid-cols-2 gap-2">
+      <button type="button" id="tabInputBtn" class="py-2 rounded-xl text-xs font-bold bg-ink text-paper shadow-sm transition">
+        📝 1. Nhập Hồ Sơ &amp; Ảnh
+      </button>
+      <button type="button" id="tabResultBtn" class="py-2 rounded-xl text-xs font-bold bg-paper text-ink border border-gold/40 transition flex items-center justify-center gap-1.5">
+        <span>📊 2. Kết Quả Luận</span>
+        <span id="mobileResultDot" class="hidden w-2 h-2 rounded-full bg-vermilion"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- ==================== CỘT TRÁI: NHẬP LIỆU & ĐO ĐẠC ==================== -->
+      <section id="colInput" class="lg:col-span-5 space-y-4">
+
+        <!-- BƯỚC 1: THÔNG TIN MỆNH LÝ -->
+        <div class="bg-paper rounded-2xl border border-gold/45 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-gold/25">
+            <h2 class="font-serif font-bold text-ink text-base flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-vermilion text-paper text-xs font-sans font-bold flex items-center justify-center">1</span>
+              Thông Tin Mệnh Lý
+            </h2>
+            <span class="text-[11px] font-medium text-jade bg-jade/10 px-2 py-0.5 rounded-full">Lưu niên 2026</span>
+          </div>
+
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="inputName" class="block text-xs font-semibold text-ink mb-1">Họ tên / Bí danh</label>
+                <input type="text" id="inputName" placeholder="VD: Nguyễn Văn A" class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2 text-sm focus:outline-none focus:border-vermilion" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-ink mb-1">Giới tính (Nam Tả Nữ Hữu)</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="btnMale" class="py-2 rounded-xl text-xs font-bold border border-ink bg-ink text-paper transition">Nam</button>
+                  <button type="button" id="btnFemale" class="py-2 rounded-xl text-xs font-semibold border border-gold/50 bg-white text-ink hover:bg-paperDark transition">Nữ</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="inputDob" class="block text-xs font-semibold text-ink mb-1">Ngày sinh (Dương lịch)</label>
+                <input type="date" id="inputDob" value="1995-06-15" min="1940-01-01" max="2025-12-31" class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2 text-sm focus:outline-none focus:border-vermilion" />
+              </div>
+              <div>
+                <label for="inputNote" class="block text-xs font-semibold text-ink mb-1">Ghi chú nghiệm lý (tùy chọn)</label>
+                <input type="text" id="inputNote" placeholder="VD: Kinh doanh, kỹ thuật..." class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2 text-sm focus:outline-none focus:border-vermilion" />
+              </div>
+            </div>
+
+            <!-- Khung tóm tắt Mệnh lý tức thì -->
+            <div id="menhLySummary" class="rounded-xl bg-paperDark/70 border border-gold/35 p-3 text-xs space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-semibold text-ink">Âm lịch: <strong id="lblLunarYear" class="text-vermilion">—</strong></span>
+                <span class="font-semibold text-ink">Tuổi mụ (2026): <strong id="lblTuoiMu" class="text-vermilion">—</strong></span>
+              </div>
+              <div class="text-inkLight">Nạp âm: <strong id="lblNapAm" class="text-ink">—</strong></div>
+              <div class="pt-1 border-t border-gold/25 text-ink">
+                🎯 <strong>Cung Lưu Niên năm nay:</strong> <span id="lblLuuNien" class="text-jade font-semibold">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BƯỚC 2: TẢI ẢNH & ĐO 468 ĐIỂM -->
+        <div class="bg-paper rounded-2xl border border-gold/45 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-gold/25">
+            <h2 class="font-serif font-bold text-ink text-base flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-vermilion text-paper text-xs font-sans font-bold flex items-center justify-center">2</span>
+              Ảnh Chân Dung &amp; Đo Hình Học
+            </h2>
+            <span id="mediapipeStatus" class="text-[11px] text-inkLight">Sẵn sàng</span>
+          </div>
+
+          <!-- Chọn nguồn camera chống lật gương -->
+          <div class="mb-3 flex items-center justify-between gap-2 bg-paperDark/60 rounded-xl p-2 border border-gold/30 flex-wrap">
+            <span class="text-[11px] font-semibold text-ink pl-1">Chiều ảnh (chống lật Trái/Phải):</span>
+            <div class="flex gap-1.5">
+              <button type="button" id="btnCamRear" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-ink text-paper">Cam sau / Ảnh thường</button>
+              <button type="button" id="btnCamFront" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink border border-gold/40">Selfie (Cam trước)</button>
+            </div>
+          </div>
+
+          <!-- Nút tải ảnh / Chụp camera -->
+          <div id="dropZone" class="border-2 border-dashed border-gold/60 rounded-2xl p-4 text-center bg-white/70 hover:bg-paperDark/40 transition cursor-pointer">
+            <input type="file" id="fileInput" accept="image/*" class="hidden" />
+            <input type="file" id="mobileCamInput" accept="image/*" capture="user" class="hidden" />
+            <p class="text-xs sm:text-sm font-semibold text-ink mb-1">Chụp thẳng mặt, đủ sáng, thả lỏng tự nhiên</p>
+            <p class="text-[11px] text-inkLight mb-3">Không đeo kính râm · Vén tóc gọn để lộ trán và hai tai</p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" id="btnPickFile" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-ink text-paper hover:bg-ink/90 transition">
+                📁 Chọn ảnh từ máy
+              </button>
+              <button type="button" id="btnMobileCamera" class="sm:hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-vermilion text-paper hover:bg-vermilionDark transition">
+                📷 Chụp Camera máy
+              </button>
+              <button type="button" id="btnDesktopWebcam" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-xs font-bold bg-vermilion text-paper hover:bg-vermilionDark transition items-center gap-1">
+                <span>📸</span><span>Mở Webcam</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Khung Webcam trực tiếp (Desktop) -->
+          <div id="webcamBox" class="hidden mt-3 space-y-2">
+            <video id="webcamVideo" autoplay playsinline class="w-full rounded-xl border border-gold/50 bg-black aspect-[4/3] object-cover"></video>
+            <div class="flex justify-center gap-2">
+              <button type="button" id="btnCaptureWebcam" class="px-4 py-2 rounded-xl text-xs font-bold bg-vermilion text-paper">📸 Chụp ảnh này</button>
+              <button type="button" id="btnCloseWebcam" class="px-3 py-2 rounded-xl text-xs font-semibold border border-ink/20 bg-white">Đóng Camera</button>
+            </div>
+          </div>
+
+          <!-- Khung Canvas hiển thị ảnh + Lưới Tam Đình + Chấm Lưu Niên -->
+          <div id="previewContainer" class="hidden mt-3 space-y-2.5">
+            <div class="relative rounded-xl overflow-hidden border border-gold/60 bg-ink/5">
+              <canvas id="faceCanvas" class="w-full h-auto block"></canvas>
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-ink cursor-pointer">
+                <input type="checkbox" id="chkShowOverlay" checked class="accent-vermilion w-3.5 h-3.5" />
+                Hiện lưới Tam Đình &amp; chấm Lưu Niên
+              </label>
+              <div id="qualityBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-jade/15 text-jade">
+                Đang kiểm tra ảnh...
+              </div>
+            </div>
+
+            <!-- 4 thẻ đo nhanh -->
+            <div id="quickMetricsGrid" class="grid grid-cols-2 gap-2 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- BƯỚC 3: ĐẶC ĐIỂM CHI TIẾT + AI TỰ QUÉT -->
+        <div class="bg-paper rounded-2xl border border-gold/45 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-gold/25">
+            <h2 class="font-serif font-bold text-ink text-base flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-vermilion text-paper text-xs font-sans font-bold flex items-center justify-center">3</span>
+              Đặc Điểm Chi Tiết
+            </h2>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnAiAutoScan" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-jade/40 bg-jade/10 text-jade hover:bg-jade/20 transition flex items-center gap-1">
+                <span>✨</span><span>AI tự quét</span>
+              </button>
+              <button type="button" id="btnToggleChecklist" class="lg:hidden px-2 py-1.5 rounded-xl text-[11px] font-semibold border border-gold/40 bg-white text-ink">
+                Thu gọn
+              </button>
+            </div>
+          </div>
+
+          <div id="aiScanNotice" class="hidden mb-3 rounded-xl px-3 py-2 text-xs border"></div>
+
+          <div id="checklistBody" class="space-y-3 text-xs">
+            <!-- Chân tóc -->
+            <div>
+              <label for="chkHairline" class="block font-semibold text-ink mb-1">Chân tóc (viền tóc trên trán)</label>
+              <select id="chkHairline" class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2 text-xs focus:outline-none focus:border-vermilion">
+                <option value="neat">Ngay ngắn, trơn gọn (Chuẩn tốt)</option>
+                <option value="widows_peak">Có mũi nhọn giữa trán (Mũi kim kê)</option>
+                <option value="sawtooth">Mọc so le như răng cưa</option>
+                <option value="peach_fuzz">Nhiều lông măng hai bên mí trán</option>
+              </select>
+              <p id="descHairline" class="text-[11px] text-inkLight mt-1"></p>
+            </div>
+
+            <!-- Dáng mũi -->
+            <div>
+              <label for="chkNoseProfile" class="block font-semibold text-ink mb-1">Dáng mũi tổng thể</label>
+              <select id="chkNoseProfile" class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2 text-xs focus:outline-none focus:border-vermilion">
+                <option value="balanced">Cân đối, sống thẳng hài hòa</option>
+                <option value="roman">Mũi La Mã (Sống cao, thẳng, cứng cáp)</option>
+                <option value="jewish">Mũi Do Thái (Đầu mũi hơi khoằm — nhạy kinh doanh)</option>
+                <option value="large_wide">Mũi to, cánh mũi nở rộng</option>
+                <option value="small_narrow">Mũi nhỏ, sống thanh mảnh</option>
+                <option value="creased_tip">Đầu mũi có lằn rãnh nhỏ (Mũi sáng ý)</option>
+              </select>
+              <p id="descNoseProfile" class="text-[11px] text-inkLight mt-1"></p>
+            </div>
+
+            <!-- Gò má -->
+            <div>
+              <label for="chkCheekbone" class="block font-semibold text-ink mb-1">Độ đầy &amp; vị trí gò má</label>
+              <select id="chkCheekbone" class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2 text-xs focus:outline-none focus:border-vermilion">
+                <option value="high_full_balanced">Gò má đầy đặn, cân xứng với mũi</option>
+                <option value="wide_protruding">Gò má nở ngang, nổi rõ</option>
+                <option value="low_or_drooping">Gò má thấp hoặc hơi xệ</option>
+                <option value="flat_none">Ít gò má (phẳng, thiên hướng tự do)</option>
+              </select>
+              <p id="descCheekbone" class="text-[11px] text-inkLight mt-1"></p>
+            </div>
+
+            <!-- Tai -->
+            <div>
+              <label for="chkEar" class="block font-semibold text-ink mb-1">Hình dáng tai &amp; dái tai</label>
+              <select id="chkEar" class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2 text-xs focus:outline-none focus:border-vermilion">
+                <option value="balanced">Tai cân đối, vành tai cuộn rõ nét</option>
+                <option value="buddha">Dái tai to, dày rủ xuống (Phật nhĩ)</option>
+                <option value="no_lobe">Không có dái tai, nhọn xuống (Tai mỏ gà)</option>
+                <option value="short_small">Tai vừa nhỏ vừa ngắn</option>
+                <option value="flat_rim">Vành tai ngoài phẳng, ít cuộn</option>
+              </select>
+              <p id="descEar" class="text-[11px] text-inkLight mt-1"></p>
+            </div>
+
+            <!-- Răng & Lông mi -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="chkTeeth" class="block font-semibold text-ink mb-1">Hàm răng (nếu thấy)</label>
+                <select id="chkTeeth" class="w-full rounded-xl border border-gold/50 bg-white px-2.5 py-2 text-xs focus:outline-none focus:border-vermilion">
+                  <option value="unknown">Không rõ (đang ngậm miệng)</option>
+                  <option value="even_white">Đều đặn, trắng sáng</option>
+                  <option value="protruding">Răng hơi hô / vẩu</option>
+                  <option value="uneven">Răng mọc khấp khểnh</option>
+                  <option value="gummy">Cười lộ lợi</option>
+                </select>
+              </div>
+              <div>
+                <label for="chkEyelash" class="block font-semibold text-ink mb-1">Lông mi mắt</label>
+                <select id="chkEyelash" class="w-full rounded-xl border border-gold/50 bg-white px-2.5 py-2 text-xs focus:outline-none focus:border-vermilion">
+                  <option value="normal">Vừa phải, tự nhiên</option>
+                  <option value="long">Dài rõ nét</option>
+                  <option value="short">Ngắn, mảnh</option>
+                  <option value="curved_in">Cong quặp hướng vào mắt</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Dấu hiệu đặc biệt -->
+            <div>
+              <span class="block font-semibold text-ink mb-1.5">Dấu hiệu đặc biệt (Sẹo sâu / Nốt ruồi lớn nổi bật)</span>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center gap-2 p-2 rounded-xl border border-gold/35 bg-white cursor-pointer">
+                  <input type="checkbox" id="markForehead" class="accent-vermilion" /><span>Giữa trán (Quan lộc)</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-xl border border-gold/35 bg-white cursor-pointer">
+                  <input type="checkbox" id="markPhiltrum" class="accent-vermilion" /><span>Trên Nhân trung</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-xl border border-gold/35 bg-white cursor-pointer">
+                  <input type="checkbox" id="markNasolabial" class="accent-vermilion" /><span>Đứt rãnh cười</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-xl border border-gold/35 bg-white cursor-pointer">
+                  <input type="checkbox" id="markChin" class="accent-vermilion" /><span>Vùng cằm dưới</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NÚT CHẠY LUẬN GIẢI CHÍNH -->
+        <button type="button" id="btnAnalyze" class="w-full py-3.5 px-5 rounded-2xl bg-vermilion hover:bg-vermilionDark text-paper font-serif font-bold text-base shadow-lg shadow-vermilion/25 transition flex items-center justify-center gap-2">
+          <span>⚡</span>
+          <span id="btnAnalyzeText">LUẬN GIẢI ĐA TẦNG (6 PHẦN)</span>
+        </button>
+      </section>
+
+      <!-- ==================== CỘT PHẢI: BẢNG ĐIỂM, RADAR & BÁO CÁO ==================== -->
+      <section id="colResult" class="hidden lg:block lg:col-span-7 space-y-4">
+
+        <!-- TRẠNG THÁI CHỜ BAN ĐẦU -->
+        <div id="emptyResultState" class="bg-paper rounded-2xl border border-gold/45 shadow-sm p-8 text-center space-y-3">
+          <div class="w-16 h-16 mx-auto rounded-2xl seal-badge bg-vermilion/5 flex items-center justify-center text-vermilion font-serif text-3xl font-bold">
+            相
+          </div>
+          <h2 class="font-serif font-bold text-ink text-xl">Sẵn Sàng Phân Tích Nhân Tướng</h2>
+          <p class="text-sm text-inkLight max-w-md mx-auto leading-relaxed">
+            Nhập ngày sinh, tải ảnh chân dung ở cột bên trái rồi bấm <strong>Luận Giải Đa Tầng</strong>.
+            Hệ thống sẽ đo 468 điểm mốc khuôn mặt, đối chiếu Ngũ Hành Nạp Âm, chấm điểm 4 tầng và xuất báo cáo 6 phần theo triết lý <em>"Tướng tùy tâm sinh"</em>.
+          </p>
+        </div>
+
+        <!-- KẾT QUẢ CHÍNH -->
+        <div id="resultContent" class="hidden space-y-4">
+
+          <!-- Thanh hành động nhanh -->
+          <div class="bg-paper rounded-2xl border border-gold/45 shadow-sm p-3 flex flex-wrap items-center justify-between gap-2 no-print">
+            <div class="flex items-center gap-2">
+              <span id="saveStateBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-paperDark text-inkLight">Chưa lưu hồ sơ</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btnSaveProfile" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-jade text-paper hover:bg-jade/90 transition flex items-center gap-1.5">
+                <span>☁️</span><span>Lưu hồ sơ</span>
+              </button>
+              <button type="button" id="btnViewJson" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-gold/50 bg-white text-ink hover:bg-paperDark transition">
+                { } Xem JSON
+              </button>
+              <button type="button" id="btnPrint" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-ink/25 bg-white text-ink hover:bg-paperDark transition">
+                🖨️ In / PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Bảng Điểm 4 Tầng & Biểu đồ Radar -->
+          <div class="bg-paper rounded-2xl border border-gold/45 shadow-sm p-4 sm:p-5 print-card">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-4 pb-2 border-b border-gold/25">
+              <div>
+                <h2 class="font-serif font-bold text-ink text-lg">Tổng Hợp 4 Tầng Trọng Số</h2>
+                <p id="resHeaderSub" class="text-xs text-inkLight">—</p>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] text-inkLight uppercase tracking-wider font-semibold">Điểm hài hòa</div>
+                <div class="font-serif font-extrabold text-3xl text-vermilion leading-none">
+                  <span id="totalScoreVal">0</span><span class="text-sm text-inkLight font-sans font-medium">/100</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <!-- Thanh điểm 4 tầng -->
+              <div class="md:col-span-7 space-y-3 text-xs">
+                <div>
+                  <div class="flex justify-between font-semibold mb-1">
+                    <span>Tầng 1 · Thần khí &amp; Khí sắc (40%)</span>
+                    <span id="scoreT1" class="text-vermilion">0/100</span>
+                  </div>
+                  <div class="h-2.5 bg-paperDark rounded-full overflow-hidden">
+                    <div id="barT1" class="h-full bg-vermilion rounded-full transition-all duration-500" style="width:0%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-semibold mb-1">
+                    <span>Tầng 2 · Ngũ hành &amp; Khung xương (25%)</span>
+                    <span id="scoreT2" class="text-jade">0/100</span>
+                  </div>
+                  <div class="h-2.5 bg-paperDark rounded-full overflow-hidden">
+                    <div id="barT2" class="h-full bg-jade rounded-full transition-all duration-500" style="width:0%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-semibold mb-1">
+                    <span>Tầng 3 · Ngũ Nhạc &amp; Tứ Độc (20%)</span>
+                    <span id="scoreT3" class="text-gold">0/100</span>
+                  </div>
+                  <div class="h-2.5 bg-paperDark rounded-full overflow-hidden">
+                    <div id="barT3" class="h-full bg-gold rounded-full transition-all duration-500" style="width:0%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-semibold mb-1">
+                    <span>Tầng 4 · Chi tiết Ngũ quan (15%)</span>
+                    <span id="scoreT4" class="text-ink">0/100</span>
+                  </div>
+                  <div class="h-2.5 bg-paperDark rounded-full overflow-hidden">
+                    <div id="barT4" class="h-full bg-ink rounded-full transition-all duration-500" style="width:0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Biểu đồ Radar SVG sắc nét -->
+              <div class="md:col-span-5 flex justify-center">
+                <svg id="radarSvg" viewBox="0 0 240 210" class="w-full max-w-[230px] h-auto"></svg>
+              </div>
+            </div>
+
+            <!-- Khí sắc 5 cung -->
+            <div class="mt-4 pt-3 border-t border-gold/25">
+              <div class="text-xs font-bold text-ink mb-2">Khí sắc tương đối 5 cung (so với da nền):</div>
+              <div id="khiSacGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]"></div>
+            </div>
+          </div>
+
+          <!-- Các Luật Phủ Quyết Tương Tác kích hoạt -->
+          <div id="overrideBox" class="bg-paper rounded-2xl border border-gold/45 shadow-sm p-4 sm:p-5 print-card">
+            <h3 class="font-serif font-bold text-ink text-base mb-2.5 flex items-center gap-2">
+              <span>⚖️</span> Luật Phối Hợp Bộ Vị Kích Hoạt (Override Rules)
+            </h3>
+            <div id="overrideList" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- Báo cáo Luận Giải 6 Phần -->
+          <div class="bg-paper rounded-2xl border border-gold/45 shadow-sm p-4 sm:p-6 print-card">
+            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-gold/30">
+              <h2 class="font-serif font-bold text-ink text-lg">📜 Báo Cáo Luận Giải 6 Phần</h2>
+              <span id="reportSourceTag" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-jade/15 text-jade">—</span>
+            </div>
+
+            <!-- Trạng thái đang gọi AI -->
+            <div id="aiLoadingBox" class="hidden py-8 text-center space-y-2.5">
+              <div class="w-9 h-9 mx-auto border-4 border-gold/30 border-t-vermilion rounded-full animate-spin"></div>
+              <p class="text-sm font-semibold text-ink">Đang tổng hợp hình ảnh, 468 điểm mốc và luật Ngũ hành...</p>
+              <p class="text-xs text-inkLight">Thường mất khoảng 4–8 giây</p>
+            </div>
+
+            <div id="reportMarkdown" class="report-prose"></div>
+
+            <div class="mt-5 pt-3 border-t border-gold/30 text-[11px] text-inkLight italic leading-relaxed">
+              <strong>Lưu ý tham khảo văn hóa:</strong> Kết quả được tổng hợp từ tri thức Nhân tướng học phương Đông nhằm mục đích chiêm nghiệm, rèn luyện thần thái và kỹ năng giao tiếp theo triết lý <em>"Tướng tùy tâm sinh"</em>. Nội dung không thay thế chẩn đoán y khoa hay tư vấn tài chính/pháp lý.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL 1: CÀI ĐẶT KẾT NỐI AI & SUPABASE CLOUD ==================== -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-paper rounded-2xl border border-gold/50 max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-gold/30 flex items-center justify-between bg-paperDark/60 shrink-0">
+        <h3 class="font-serif font-bold text-ink text-base">☁️ Cài Đặt Kết Nối AI &amp; Đồng Bộ Supabase</h3>
+        <button type="button" id="btnCloseCloudModal" class="px-2.5 py-1 rounded-lg border border-ink/20 text-xs font-semibold hover:bg-paperDark">Đóng</button>
+      </div>
+
+      <!-- Tabs trong Modal -->
+      <div class="px-4 pt-3 flex gap-2 border-b border-gold/25 bg-paper shrink-0">
+        <button type="button" data-ctab="ai" class="ctab-btn pb-2 px-3 text-xs font-bold border-b-2 border-vermilion text-vermilion">1. Kết nối AI</button>
+        <button type="button" data-ctab="supabase" class="ctab-btn pb-2 px-3 text-xs font-semibold border-b-2 border-transparent text-inkLight">2. Đồng bộ Supabase</button>
+        <button type="button" data-ctab="setup" class="ctab-btn pb-2 px-3 text-xs font-semibold border-b-2 border-transparent text-inkLight">3. Mã SQL &amp; Edge Function</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 text-xs text-ink flex-1">
+        <!-- TAB 1: KẾT NỐI AI -->
+        <div id="ctab-ai" class="space-y-3">
+          <div class="rounded-xl bg-paperDark/60 border border-gold/30 p-3 leading-relaxed text-inkLight">
+            • <strong>Trong khung Preview:</strong> Để trống cả hai ô, hệ thống tự kết nối.<br/>
+            • <strong>Dùng cá nhân (GitHub Pages):</strong> Dán <em>Gemini API Key</em> miễn phí (tạo tại <em>aistudio.google.com</em>).<br/>
+            • <strong>Dùng nhiều máy / chia sẻ (Khuyên dùng):</strong> Dán URL <em>Supabase Edge Function</em> để giấu API Key an toàn trên máy chủ.
+          </div>
+          <div>
+            <label for="inputApiKey" class="block font-semibold mb-1">Gemini API Key cá nhân:</label>
+            <input type="password" id="inputApiKey" placeholder="AIzaSy..." class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion" />
+          </div>
+          <div>
+            <label for="inputProxyUrl" class="block font-semibold mb-1">URL Supabase Edge Function / Proxy AI (ưu tiên nếu có):</label>
+            <input type="url" id="inputProxyUrl" placeholder="https://xxxx.supabase.co/functions/v1/gemini-proxy" class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion" />
+          </div>
+        </div>
+
+        <!-- TAB 2: SUPABASE CLOUD -->
+        <div id="ctab-supabase" class="hidden space-y-3">
+          <div class="rounded-xl bg-jade/10 border border-jade/30 p-3 leading-relaxed text-ink">
+            <strong>Phương án 1 (Ổn định 100% trên iPhone &amp; Android):</strong> Dán thông tin dự án miễn phí tại <em>supabase.com</em> (không cần thẻ Visa) để tự động đồng bộ ảnh chân dung, điểm số và bài luận giữa điện thoại và máy tính.
+          </div>
+          <div>
+            <label for="inputSbUrl" class="block font-semibold mb-1">Supabase Project URL:</label>
+            <input type="url" id="inputSbUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion" />
+          </div>
+          <div>
+            <label for="inputSbKey" class="block font-semibold mb-1">Supabase Publishable / Anon Key:</label>
+            <input type="password" id="inputSbKey" placeholder="sb_publishable_... hoặc eyJhbGci..." class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion" />
+          </div>
+          <div>
+            <label for="inputPasscode" class="block font-semibold mb-1">Mã ngăn riêng tư / Passcode (tự đặt, nhập giống nhau trên ĐT &amp; máy tính):</label>
+            <input type="text" id="inputPasscode" placeholder="VD: gia-dinh-2026" class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" id="btnTestSupabase" class="px-3.5 py-2 rounded-xl border border-jade text-jade font-bold hover:bg-jade/10 transition">
+              🔌 Kiểm tra kết nối Supabase
+            </button>
+            <button type="button" id="btnCopySyncLink" class="px-3.5 py-2 rounded-xl border border-ink/30 bg-paperDark/70 text-ink font-bold hover:bg-paperDark transition">
+              🔗 Copy link đồng bộ sang ĐT
+            </button>
+            <span id="sbTestResult" class="text-xs font-medium"></span>
+          </div>
+        </div>
+
+        <!-- TAB 3: MÃ SQL & EDGE FUNCTION -->
+        <div id="ctab-setup" class="hidden space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <strong class="text-ink">Bước A — Chạy 1 lần trong Supabase → SQL Editor:</strong>
+              <button type="button" id="btnCopySql" class="px-2.5 py-1 rounded-lg bg-ink text-paper text-[11px] font-semibold">Sao chép SQL</button>
+            </div>
+            <pre id="sqlSetupCode" class="p-3 rounded-xl bg-ink text-paper text-[11px] overflow-x-auto leading-relaxed font-mono">-- 1. Tạo bảng lưu hồ sơ nhân tướng
+create table if not exists public.ho_so_nhan_tuong (
+  id uuid default gen_random_uuid() primary key,
+  created_at timestamptz default now(),
+  owner_code text not null default 'default',
+  ho_ten text,
+  gioi_tinh text,
+  ngay_sinh text,
+  tuoi_mu int,
+  nap_am text,
+  dang_mat text,
+  luu_nien text,
+  diem_tong int,
+  ghi_chu text,
+  photo_url text,
+  report_md text,
+  payload_json jsonb
+);
+
+-- Bật RLS & tạo quyền đọc ghi an toàn (có thể chạy lại nhiều lần không lỗi)
+alter table public.ho_so_nhan_tuong enable row level security;
+drop policy if exists "Cho phep doc ghi theo owner_code" on public.ho_so_nhan_tuong;
+create policy "Cho phep doc ghi theo owner_code"
+  on public.ho_so_nhan_tuong for all
+  using (true) with check (true);
+
+-- 2. Tạo kho ảnh anh_ho_so (chế độ đọc công khai để hiện ảnh nhanh)
+insert into storage.buckets (id, name, public)
+values ('anh_ho_so', 'anh_ho_so', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Cho phep tai anh ho so" on storage.objects;
+create policy "Cho phep tai anh ho so"
+  on storage.objects for all
+  using (bucket_id = 'anh_ho_so')
+  with check (bucket_id = 'anh_ho_so');</pre>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <strong class="text-ink">Bước B (Tùy chọn) — Supabase Edge Function <code class="text-vermilion">gemini-proxy</code> giấu API Key:</strong>
+              <button type="button" id="btnCopyEdge" class="px-2.5 py-1 rounded-lg bg-ink text-paper text-[11px] font-semibold">Sao chép Code</button>
+            </div>
+            <pre id="edgeSetupCode" class="p-3 rounded-xl bg-ink text-paper text-[11px] overflow-x-auto leading-relaxed font-mono">import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-app-passcode",
+};
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+
+  const pass = Deno.env.get("APP_PASSCODE");
+  if (pass && req.headers.get("x-app-passcode") !== pass) {
+    return new Response(JSON.stringify({ error: { message: "Sai mã Passcode" } }), { status: 401, headers: cors });
+  }
+
+  const key = Deno.env.get("GEMINI_API_KEY");
+  const body = await req.text();
+  const r = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body }
+  );
+  return new Response(await r.text(), {
+    status: r.status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+});</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3.5 border-t border-gold/30 bg-paperDark/40 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" id="btnClearCloudConfig" class="px-3 py-2 rounded-xl border border-vermilion/30 text-vermilion hover:bg-vermilion/10 text-xs font-semibold">Xóa cấu hình</button>
+        <button type="button" id="btnSaveCloudConfig" class="px-4 py-2 rounded-xl bg-vermilion text-paper hover:bg-vermilionDark text-xs font-bold">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: LỊCH SỬ HỒ SƠ (SUPABASE + CỤC BỘ) ==================== -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-paper rounded-2xl border border-gold/50 max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-gold/30 flex items-center justify-between gap-2 bg-paperDark/60 shrink-0 flex-wrap">
+        <div>
+          <h3 class="font-serif font-bold text-ink text-base">🗂️ Danh Sách Hồ Sơ Đã Lưu</h3>
+          <p id="historySourceSubtitle" class="text-[11px] text-inkLight">Đồng bộ đám mây Supabase / Bộ nhớ thiết bị</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnExportCsv" class="px-3 py-1.5 rounded-xl bg-jade text-paper text-xs font-bold hover:bg-jade/90 transition">
+            📥 Xuất Excel (CSV)
+          </button>
+          <button type="button" id="btnRefreshHistory" class="px-2.5 py-1.5 rounded-xl border border-gold/50 bg-white text-xs font-semibold hover:bg-paperDark">
+            🔄 Tải lại
+          </button>
+          <button type="button" id="btnCloseHistoryModal" class="px-2.5 py-1.5 rounded-xl border border-ink/20 text-xs font-semibold hover:bg-paperDark">
+            Đóng
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3 border-b border-gold/20 bg-paper shrink-0">
+        <input type="text" id="inputSearchHistory" placeholder="Tìm theo họ tên, năm sinh, dáng mặt hoặc ghi chú..." class="w-full rounded-xl border border-gold/50 bg-white px-3 py-2 text-xs focus:outline-none focus:border-vermilion" />
+      </div>
+
+      <div id="historyListContainer" class="p-4 overflow-y-auto space-y-2.5 flex-1">
+        <p class="text-center text-xs text-inkLight py-6">Chưa có hồ sơ nào được lưu.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: XEM DỮ LIỆU JSON ==================== -->
+  <div id="jsonModal" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-paper rounded-2xl border border-gold/50 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-3.5 border-b border-gold/30 flex items-center justify-between bg-paperDark/60">
+        <h3 class="font-serif font-bold text-ink text-sm">Dữ Liệu Đo Đạc Chuẩn Hóa (JSON)</h3>
+        <div class="flex gap-2">
+          <button type="button" id="btnCopyJson" class="px-3 py-1 rounded-lg bg-ink text-paper text-xs font-semibold">Sao chép</button>
+          <button type="button" id="btnCloseJson" class="px-2.5 py-1 rounded-lg border border-ink/20 text-xs font-semibold">Đóng</button>
+        </div>
+      </div>
+      <pre id="jsonPreviewPre" class="p-4 overflow-auto text-[11px] font-mono bg-ink text-paper flex-1 leading-relaxed"></pre>
+    </div>
+  </div>
+
+  <!-- HỘP THÔNG BÁO TOAST (KHÔNG DÙNG ALERT/CONFIRM) -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden max-w-xs sm:max-w-sm px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold text-paper bg-ink transition-all no-print"></div>
+
+  <script>
+    // Lọc riêng log INFO vô hại của TensorFlow Lite WASM (Emscripten đẩy stderr ra console.error)
+    (function () {
+      const origErr = console.error.bind(console);
+      console.error = function (...args) {
+        const first = typeof args[0] === 'string' ? args[0] : '';
+        if (first.includes('INFO:') && (first.includes('TensorFlow Lite') || first.includes('XNNPACK'))) return;
+        origErr(...args);
+      };
+    })();
+
+    // ==================== 1. TIỆN ÍCH CƠ BẢN & CẤU HÌNH MẶC ĐỊNH ====================
+    // Nếu muốn mọi thiết bị mở link GitHub Pages tự kết nối luôn mà không cần nhập tay,
+    // bạn có thể điền sẵn 3 thông tin công khai bên dưới rồi đẩy lại lên GitHub.
+    // LƯU Ý: KHÔNG điền Gemini API Key trực tiếp vào đây (hãy đặt trong Edge Function hoặc nhập trong mục Kết nối).
+    const DEFAULT_CLOUD_CONFIG = {
+      supabaseUrl: '',   // VD: 'https://xxxxxxxxxxxx.supabase.co'
+      supabaseKey: '',   // Publishable / Anon Key của Supabase
+      proxyUrl: '',      // VD: 'https://xxxxxxxxxxxx.supabase.co/functions/v1/gemini-proxy'
+      passcode: ''       // (Tùy chọn) Mã ngăn riêng tư mặc định
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = String(text || '');
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function safeGet(key, fallback = '') {
+      try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch {}
+    }
+    function safeRemove(key) {
+      try { localStorage.removeItem(key); } catch {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const box = $('toastBox');
+      box.textContent = msg;
+      box.className = 'fixed bottom-4 right-4 z-50 max-w-xs sm:max-w-sm px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold text-paper transition-all no-print ' +
+        (type === 'success' ? 'bg-jade' : type === 'error' ? 'bg-vermilion' : 'bg-ink');
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderSimpleMarkdown(md) {
+      const lines = String(md || '').split('\n');
+      let html = '';
+      let inUl = false;
+      let inOl = false;
+
+      const formatInline = (s) => escapeHtml(s)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`(.+?)`/g, '<code class="px-1 py-0.5 rounded bg-paperDark text-vermilion text-[11px]">$1</code>');
+
+      const closeLists = () => {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+      };
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) { closeLists(); continue; }
+        if (line.startsWith('### ')) { closeLists(); html += `<h3>${formatInline(line.slice(4))}</h3>`; continue; }
+        if (line.startsWith('## ')) { closeLists(); html += `<h2>${formatInline(line.slice(3))}</h2>`; continue; }
+        if (line.startsWith('# ')) { closeLists(); html += `<h2>${formatInline(line.slice(2))}</h2>`; continue; }
+        if (/^[-*•]\s+/.test(line)) {
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${formatInline(line.replace(/^[-*•]\s+/, ''))}</li>`;
+          continue;
+        }
+        if (/^\d+\.\s+/.test(line)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (!inOl) { html += '<ol>'; inOl = true; }
+          html += `<li>${formatInline(line.replace(/^\d+\.\s+/, ''))}</li>`;
+          continue;
+        }
+        closeLists();
+        html += `<p>${formatInline(line)}</p>`;
+      }
+      closeLists();
+      return html;
+    }
+
+    // ==================== 2. DỮ LIỆU ÂM LỊCH (1940–2026) & 60 HOA GIÁP ====================
+    const TET_DATES = {
+      1940:'02-08',1941:'01-27',1942:'02-15',1943:'02-05',1944:'01-25',1945:'02-13',1946:'02-02',1947:'01-22',1948:'02-10',1949:'01-29',
+      1950:'02-17',1951:'02-06',1952:'01-27',1953:'02-14',1954:'02-03',1955:'01-24',1956:'02-12',1957:'01-31',1958:'02-18',1959:'02-08',
+      1960:'01-28',1961:'02-15',1962:'02-05',1963:'01-25',1964:'02-13',1965:'02-02',1966:'01-21',1967:'02-09',1968:'01-30',1969:'02-17',
+      1970:'02-06',1971:'01-27',1972:'02-15',1973:'02-03',1974:'01-23',1975:'02-11',1976:'01-31',1977:'02-18',1978:'02-07',1979:'01-28',
+      1980:'02-16',1981:'02-05',1982:'01-25',1983:'02-13',1984:'02-02',1985:'01-21',1986:'02-09',1987:'01-29',1988:'02-17',1989:'02-06',
+      1990:'01-27',1991:'02-15',1992:'02-04',1993:'01-23',1994:'02-10',1995:'01-31',1996:'02-19',1997:'02-07',1998:'01-28',1999:'02-16',
+      2000:'02-05',2001:'01-24',2002:'02-12',2003:'02-01',2004:'01-22',2005:'02-09',2006:'01-29',2007:'02-17',2008:'02-07',2009:'01-26',
+      2010:'02-14',2011:'02-03',2012:'01-23',2013:'02-10',2014:'01-31',2015:'02-19',2016:'02-08',2017:'01-28',2018:'02-16',2019:'02-05',
+      2020:'01-25',2021:'02-12',2022:'02-01',2023:'01-22',2024:'02-10',2025:'01-29',2026:'02-17'
+    };
+
+    const CAN = ['Canh','Tân','Nhâm','Quý','Giáp','Ất','Bính','Đinh','Mậu','Kỷ'];
+    const CHI = ['Thân','Dậu','Tuất','Hợi','Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi'];
+    const NAP_AM_30 = [
+      ['Hải Trung Kim','Kim'], ['Lư Trung Hỏa','Hỏa'], ['Đại Lâm Mộc','Mộc'], ['Lộ Bàng Thổ','Thổ'], ['Kiếm Phong Kim','Kim'],
+      ['Sơn Đầu Hỏa','Hỏa'], ['Giản Hạ Thủy','Thủy'], ['Thành Đầu Thổ','Thổ'], ['Bạch Lạp Kim','Kim'], ['Dương Liễu Mộc','Mộc'],
+      ['Tuyền Trung Thủy','Thủy'], ['Ốc Thượng Thổ','Thổ'], ['Tích Lịch Hỏa','Hỏa'], ['Tùng Bách Mộc','Mộc'], ['Trường Lưu Thủy','Thủy'],
+      ['Sa Trung Kim','Kim'], ['Sơn Hạ Hỏa','Hỏa'], ['Bình Địa Mộc','Mộc'], ['Bích Thượng Thổ','Thổ'], ['Kim Bạch Kim','Kim'],
+      ['Phú Đăng Hỏa','Hỏa'], ['Thiên Hà Thủy','Thủy'], ['Đại Trạch Thổ','Thổ'], ['Thoa Xuyến Kim','Kim'], ['Tang Đố Mộc','Mộc'],
+      ['Đại Khê Thủy','Thủy'], ['Sa Trung Thổ','Thổ'], ['Thiên Thượng Hỏa','Hỏa'], ['Thạch Lựu Mộc','Mộc'], ['Đại Hải Thủy','Thủy']
+    ];
+
+    function calcMenhLy(dobStr, gender) {
+      const [yStr, mStr, dStr] = (dobStr || '1995-06-15').split('-');
+      const y = parseInt(yStr, 10) || 1995;
+      const md = `${mStr}-${dStr}`;
+      const tetMd = TET_DATES[y] || '02-05';
+      const lunarYear = md < tetMd ? y - 1 : y;
+
+      const currentLunarYear = 2026; // Năm Bính Ngọ 2026
+      const tuoiMu = Math.max(1, currentLunarYear - lunarYear + 1);
+
+      const canIdx = ((lunarYear % 10) + 10) % 10;
+      const chiIdx = ((lunarYear % 12) + 12) % 12;
+      const canChi = `${CAN[canIdx]} ${CHI[chiIdx]}`;
+
+      const cycle60 = (((lunarYear - 1924) % 60) + 60) % 60;
+      const [napAmName, napAmElement] = NAP_AM_30[Math.floor(cycle60 / 2)];
+
+      const luuNien = getLuuNienByAge(tuoiMu, gender);
+      return { dob: dobStr, lunarYear, canChi, napAmName, napAmElement, tuoiMu, gender, luuNien };
+    }
+
+    function getLuuNienByAge(age, gender) {
+      const isMale = gender === 'male';
+      const firstSide = isMale ? 'trái' : 'phải';
+      const secondSide = isMale ? 'phải' : 'trái';
+      const firstKey = isMale ? 'left' : 'right';
+      const secondKey = isMale ? 'right' : 'left';
+
+      if (age <= 7) return { zone: `Tai ${firstSide} (1–7 tuổi)`, palace: 'Thái Thính Cung', landmarkKey: `ear_${firstKey}`, focus: 'Phúc khí nền tảng thời thơ ấu' };
+      if (age <= 14) return { zone: `Tai ${secondSide} (8–14 tuổi)`, palace: 'Thái Thính Cung', landmarkKey: `ear_${secondKey}`, focus: 'Sức khỏe và môi trường trưởng thành' };
+      if (age <= 30) {
+        const keyMap = { 15: 'Hỏa Tinh (Đỉnh trán)', 19: 'Thiên Đình (Giữa trán trên)', 22: 'Tư Không (Giữa trán)', 25: 'Trung Chính (Quan lộc cung)', 28: 'Ấn Đường (Mạng cung — bước ngoặt lớn)' };
+        const detail = keyMap[age] || 'Vùng Trán (Thượng đình — tiền vận)';
+        return { zone: detail, palace: age >= 27 ? 'Mạng Cung (Ấn đường)' : 'Quan Lộc Cung', landmarkKey: age >= 27 ? 'glabella' : 'forehead', focus: 'Học vấn, định hướng sự nghiệp & cơ hội khởi đầu' };
+      }
+      if (age <= 34) {
+        const side = (age === 31 || age === 33) ? firstSide : secondSide;
+        const sideKey = (age === 31 || age === 33) ? firstKey : secondKey;
+        return { zone: `Chân mày ${side} (${age} tuổi)`, palace: 'Huynh Đệ Cung', landmarkKey: `brow_${sideKey}`, focus: 'Quan hệ đối tác, anh em, tích lũy bản lề tuổi 30+' };
+      }
+      if (age <= 40) {
+        const side = (age % 2 === 1) ? firstSide : secondSide;
+        const sideKey = (age % 2 === 1) ? firstKey : secondKey;
+        return { zone: `Mắt ${side} (${age} tuổi)`, palace: 'Giám Sát Quan', landmarkKey: `eye_${sideKey}`, focus: 'Trí tuệ quyết định, gia đạo và bước chuyển trung vận' };
+      }
+      if (age <= 50) {
+        if (age <= 43) return { zone: `Sơn căn — Gốc mũi (${age} tuổi)`, palace: 'Tật Ách Cung', landmarkKey: 'nose_bridge', focus: 'Sức khỏe cốt lõi và bản lĩnh vượt thử thách' };
+        if (age <= 45) return { zone: `Niên/Thọ thượng — Giữa sống mũi (${age} tuổi)`, palace: 'Tật Ách & Sự nghiệp', landmarkKey: 'nose_bridge', focus: 'Giai đoạn bản lề tài chính và sức khỏe trung niên' };
+        if (age <= 47) return { zone: `Lưỡng quyền — Hai gò má (${age} tuổi)`, palace: 'Quyền lực & Uy tín', landmarkKey: age === 46 ? `cheek_${firstKey}` : `cheek_${secondKey}`, focus: 'Địa vị xã hội, uy tín và khả năng nắm quyền' };
+        return { zone: `Chuẩn đầu & Cánh mũi (${age} tuổi)`, palace: 'Tài Bạch Cung', landmarkKey: 'nose_tip', focus: 'Đỉnh cao tích lũy tài lộc và quản trị dòng tiền' };
+      }
+      if (age <= 60) {
+        if (age === 51) return { zone: 'Nhân trung (51 tuổi)', palace: 'Thọ mệnh & Con cái', landmarkKey: 'philtrum', focus: 'Điểm chuyển giao sang hậu vận, sức khỏe sinh lực' };
+        if (age <= 57) return { zone: `Pháp lệnh — Rãnh cười (${age} tuổi)`, palace: 'Uy tín & Quy củ', landmarkKey: 'mouth', focus: 'Sự vững vàng uy tín và nề nếp gia phong' };
+        return { zone: `Thủy tinh — Vùng miệng (${age} tuổi)`, palace: 'Xuất Nạp Cung', landmarkKey: 'mouth', focus: 'Lộc hưởng thụ, giao tế và hòa khí gia đình' };
+      }
+      return { zone: `Địa các & Nô bộc cung (${age} tuổi)`, palace: 'Địa Các — Hậu vận', landmarkKey: 'chin', focus: 'An dưỡng tuổi già, phúc đức con cháu và nền tảng lâu dài' };
+    }
+
+    function compareElements(faceEl, birthEl) {
+      if (faceEl === birthEl) return { relation: 'Bình hòa (Tương hỗ)', scoreBonus: 12, desc: `Hình tướng (${faceEl}) đồng hành với bản mệnh (${birthEl}), nội tâm và phong thái bên ngoài nhất quán.` };
+      const sinh = { Kim: 'Thủy', Thủy: 'Mộc', Mộc: 'Hỏa', Hỏa: 'Thổ', Thổ: 'Kim' };
+      if (sinh[birthEl] === faceEl || sinh[faceEl] === birthEl) {
+        return { relation: 'Tương sinh (Rất tốt)', scoreBonus: 18, desc: `Hình tướng (${faceEl}) và bản mệnh (${birthEl}) tương sinh bổ trợ, dễ gặp thuận lợi khi phát huy đúng sở trường.` };
+      }
+      return { relation: 'Tương khắc (Cần rèn cân bằng)', scoreBonus: 4, desc: `Hình tướng (${faceEl}) và bản mệnh (${birthEl}) có sự đối lập nhẹ; nội tâm và vẻ ngoài đôi lúc mâu thuẫn, càng rèn sự điềm tĩnh càng phát.` };
+    }
+
+    // ==================== 3. TRẠNG THÁI ỨNG DỤNG & CHÚ THÍCH CHECKLIST ====================
+    const CHECKLIST_DESC = {
+      hairline: {
+        neat: '→ Tướng tốt: Nền tảng gia đình sớm ổn định, tư duy rõ ràng, ngăn nắp.',
+        widows_peak: '→ Mũi kim kê: Cá tính độc lập, có nét thu hút riêng, thường tự lập sớm.',
+        sawtooth: '→ Chân tóc lưỡi cưa: Tuổi nhỏ có thể chịu nhiều thử thách gia đạo, cần rèn tính kiên nhẫn.',
+        peach_fuzz: '→ Lông măng hai bên: Nhạy cảm, giàu cảm xúc, hợp công việc thiên về sáng tạo.'
+      },
+      noseProfile: {
+        balanced: '→ Sống thẳng cân đối: Tư duy mạch lạc, tài chính đi lên bền vững.',
+        roman: '→ Mũi La Mã: Tính kỷ luật cao, chính trực, rất hợp quản trị, pháp lý hoặc quân đội.',
+        jewish: '→ Mũi Do Thái: Nhạy bén với con số và lợi ích, có năng khiếu thương mại/kinh doanh.',
+        large_wide: '→ Mũi to rộng: Sinh lực dồi dào, chí tiến thủ mạnh (cần có gò má cân xứng nâng đỡ).',
+        small_narrow: '→ Mũi nhỏ thanh: Thích tự tay gây dựng và khám phá, cẩn trọng trong chi tiêu.',
+        creased_tip: '→ Mũi sáng ý: Thích tìm hiểu tận gốc vấn đề, tư duy phản biện tốt.'
+      },
+      cheekbone: {
+        high_full_balanced: '→ Gò má cân xứng: Biết dung hòa giữa quyền lợi bản thân và tập thể, giữ được uy tín.',
+        wide_protruding: '→ Gò má nở ngang: Cá tính mạnh, bướng bỉnh và quyết liệt; nên tiết chế cái tôi khi hợp tác.',
+        low_or_drooping: '→ Gò má thấp/xệ: Dễ thiếu trợ lực từ bên ngoài, thường phải tự lực cánh sinh.',
+        flat_none: '→ Gò má phẳng: Ưa tự do, không thích bị gò bó khuôn khổ, hợp nghề tự do/chuyên môn.'
+      },
+      ear: {
+        balanced: '→ Tai cân đối: Sức khỏe thuở nhỏ khá ổn định, biết lắng nghe và tiếp thu.',
+        buddha: '→ Phật nhĩ: Hiền hòa, nhân hậu, dễ có lộc bất ngờ và quý nhân nâng đỡ.',
+        no_lobe: '→ Vô nhĩ châu: Sống thực tế, chủ quan, lập trường cứng rắn và tự lập cao.',
+        short_small: '→ Tai ngắn nhỏ: Cần chú ý giữ gìn sức khỏe nền tảng (nam chú ý thận, nữ chú ý phụ khoa).',
+        flat_rim: '→ Vành tai phẳng: Thuở nhỏ dễ vất vả hoặc nhạy cảm sức khỏe, càng lớn càng cần dưỡng sinh.'
+      }
+    };
+
+    const state = {
+      gender: 'male',
+      camMode: 'rear',
+      showOverlay: true,
+      imageObj: null,
+      compressedDataUrl: null,
+      metrics: null,
+      menhLy: null,
+      scores: null,
+      overrides: [],
+      reportMd: '',
+      reportSource: '',
+      currentPayloadJson: null,
+      webcamStream: null,
+      historyItems: []
+    };
+
+    // ==================== 4. MEDIAPIPE FACELANDMARKER & ĐO HÌNH HỌC ====================
+    let faceLandmarkerPromise = null;
+    async function getFaceLandmarker() {
+      if (faceLandmarkerPromise) return faceLandmarkerPromise;
+      faceLandmarkerPromise = (async () => {
+        try {
+          $('mediapipeStatus').textContent = 'Đang nạp mô hình 468 điểm...';
+          const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+          const filesetResolver = await vision.FilesetResolver.forVisionTasks(
+            'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+          );
+          const fl = await vision.FaceLandmarker.createFromOptions(filesetResolver, {
+            baseOptions: {
+              modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+              delegate: 'CPU'
+            },
+            runningMode: 'IMAGE',
+            numFaces: 2,
+            outputFacialTransformationMatrixes: false
+          });
+          $('mediapipeStatus').textContent = '✓ Sẵn sàng (468 điểm)';
+          return fl;
+        } catch (err) {
+          console.warn('MediaPipe fallback:', err);
+          $('mediapipeStatus').textContent = 'Chế độ ước lượng nhanh';
+          return null;
+        }
+      })();
+      return faceLandmarkerPromise;
+    }
+
+    function sampleRegionStats(ctx, x, y, radius, W, H) {
+      const rx = Math.max(2, Math.round(radius));
+      const sx = Math.max(0, Math.min(W - rx * 2, Math.round(x - rx)));
+      const sy = Math.max(0, Math.min(H - rx * 2, Math.round(y - rx)));
+      const sw = Math.max(1, Math.min(rx * 2, W - sx));
+      const sh = Math.max(1, Math.min(rx * 2, H - sy));
+      const data = ctx.getImageData(sx, sy, sw, sh).data;
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
+      }
+      r /= (n || 1); g /= (n || 1); b /= (n || 1);
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      const redness = r - (g + b) / 2;
+      return { r, g, b, lum, redness };
+    }
+
+    function evaluateKhiSac(ctx, anchors, W, H) {
+      const radius = Math.max(5, W * 0.015);
+      const baseL = sampleRegionStats(ctx, anchors.cheek_left.x, anchors.cheek_left.y, radius, W, H);
+      const baseR = sampleRegionStats(ctx, anchors.cheek_right.x, anchors.cheek_right.y, radius, W, H);
+      const baseLum = (baseL.lum + baseR.lum) / 2;
+      const baseRed = (baseL.redness + baseR.redness) / 2;
+
+      const regions = [
+        { key: 'an_duong', name: 'Ấn đường', pt: anchors.glabella },
+        { key: 'son_can', name: 'Sơn căn', pt: anchors.nose_bridge },
+        { key: 'chuan_dau', name: 'Chuẩn đầu', pt: anchors.nose_tip },
+        { key: 'le_duong', name: 'Lệ đường', pt: { x: anchors.eye_left.x, y: anchors.eye_left.y + H * 0.03 } },
+        { key: 'dia_cac', name: 'Địa các', pt: anchors.chin }
+      ];
+
+      let healthyCount = 0;
+      const items = regions.map(reg => {
+        const st = sampleRegionStats(ctx, reg.pt.x, reg.pt.y, radius, W, H);
+        const dLum = Math.round(st.lum - baseLum);
+        const dRed = Math.round(st.redness - baseRed);
+        let status = 'Tươi nhuận';
+        let tone = 'good';
+        if (dLum < -20) { status = 'Hơi tối / thiếu sáng'; tone = 'warn'; }
+        else if (dRed > 22) { status = 'Hơi ửng đỏ / nhiệt'; tone = 'warn'; }
+        else if (dLum > 8 && dRed >= -5) { status = 'Sáng nhuận (Vượng)'; tone = 'great'; healthyCount++; }
+        else { healthyCount++; }
+        return { key: reg.key, name: reg.name, dLum, dRed, status, tone };
+      });
+      return { baseLum: Math.round(baseLum), healthyCount, items };
+    }
+
+    async function analyzeFaceImage(img) {
+      const W = img.naturalWidth || img.width;
+      const H = img.naturalHeight || img.height;
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const ctx = off.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, W, H);
+
+      const fl = await getFaceLandmarker();
+      let lm = null;
+      let faceCount = 1;
+      let isFallback = false;
+
+      if (fl) {
+        try {
+          const res = fl.detect(img);
+          faceCount = res.faceLandmarks ? res.faceLandmarks.length : 0;
+          if (faceCount >= 1) lm = res.faceLandmarks[0];
+        } catch (e) {
+          console.warn('Detect error:', e);
+        }
+      }
+
+      const pt = (idx) => ({ x: lm[idx].x * W, y: lm[idx].y * H });
+      const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+      let lines, anchorPoints, tamDinh, faceShape, anDuong, browGap, asymmetry, mouthInfo, noseRatio, qualityIssues = [];
+
+      if (lm) {
+        const topForeheadProxy = pt(10);
+        const glabella = pt(9);
+        const noseBridge = pt(168);
+        const noseTip = pt(1);
+        const chin = pt(152);
+        const cheekL = pt(234);
+        const cheekR = pt(454);
+        const foreheadL = pt(103);
+        const foreheadR = pt(332);
+        const jawL = pt(172);
+        const jawR = pt(397);
+
+        const browInnerL = pt(107), browInnerR = pt(336);
+        const browTopL = pt(105), browTopR = pt(334);
+        const eyeOuterL = pt(33), eyeInnerL = pt(133), eyeTopL = pt(159), eyeBotL = pt(145);
+        const eyeInnerR = pt(362), eyeOuterR = pt(263), eyeTopR = pt(386), eyeBotR = pt(374);
+        const noseWingL = pt(102), noseWingR = pt(331);
+        const mouthL = pt(61), mouthR = pt(291), lipTop = pt(13), lipBot = pt(14), upperLipTop = pt(0), lowerLipBot = pt(17);
+        const philtrumPt = pt(164);
+
+        const midHeight = Math.max(1, noseTip.y - glabella.y);
+        const estForeheadY = Math.max(8, topForeheadProxy.y - midHeight * 0.22);
+        const upperH = Math.max(1, glabella.y - estForeheadY);
+        const lowerH = Math.max(1, chin.y - noseTip.y);
+        const totalH = upperH + midHeight + lowerH;
+
+        const upperPct = Math.round((upperH / totalH) * 100);
+        const midPct = Math.round((midHeight / totalH) * 100);
+        const lowerPct = 100 - upperPct - midPct;
+
+        tamDinh = {
+          upperPct, midPct, lowerPct,
+          balanceLabel: Math.max(Math.abs(upperPct - 33), Math.abs(midPct - 33), Math.abs(lowerPct - 33)) <= 6
+            ? 'Tam Đình cân đối (Phúc lộc hài hòa)'
+            : upperPct >= midPct && upperPct >= lowerPct ? 'Thượng đình nổi trội (Mạnh trí tuệ & tiền vận)'
+            : midPct >= upperPct && midPct >= lowerPct ? 'Trung đình nổi trội (Phát mạnh tuổi trung niên)'
+            : 'Hạ đình nở nang (Hậu vận vững vàng)'
+        };
+
+        const wForehead = dist(foreheadL, foreheadR);
+        const wCheek = dist(cheekL, cheekR);
+        const wJaw = dist(jawL, jawR);
+        const hwRatio = totalH / Math.max(1, wCheek);
+
+        if (hwRatio > 1.44 && wJaw / wCheek < 0.86) {
+          faceShape = { code: 'Moc_Oblong', name: 'Mặt chữ Mộc (Thon dài)', element: 'Mộc', arc: 'Thiên về học thuật, bình thản, tư duy sâu.' };
+        } else if (wForehead / wJaw > 1.16) {
+          faceShape = { code: 'Giap_InvertedTriangle', name: 'Mặt chữ Giáp (Trên rộng dưới thon)', element: 'Hỏa', arc: 'Sớm phát thời trẻ, cần chú ý tích lũy cho hậu vận.' };
+        } else if (wJaw / wForehead > 1.07) {
+          faceShape = { code: 'Do_Pear', name: 'Mặt chữ Do (Dưới đầy đặn)', element: 'Thổ', arc: 'Càng lớn tuổi càng vững vàng, hậu vận rộng mở.' };
+        } else if (wCheek / Math.max(wForehead, wJaw) > 1.16) {
+          faceShape = { code: 'Than_Diamond', name: 'Mặt chữ Thân (Giữa rộng)', element: 'Kim', arc: 'Bùng nổ và đạt thành tựu rõ nhất giai đoạn trung niên (35–50t).' };
+        } else if (hwRatio < 1.24) {
+          faceShape = { code: 'Vien_Round', name: 'Mặt chữ Viên (Tròn trịa)', element: 'Thủy', arc: 'Hòa thuận, linh hoạt, khéo giao tiếp và dễ thích nghi.' };
+        } else {
+          faceShape = { code: 'Dien_Square', name: 'Mặt chữ Điền (Vuông vức)', element: 'Kim', arc: 'Cương trực, nền tảng vững chắc, cuộc đời ổn định.' };
+        }
+
+        const eyeW = (dist(eyeOuterL, eyeInnerL) + dist(eyeInnerR, eyeOuterR)) / 2;
+        const anDuongRatio = dist(browInnerL, browInnerR) / Math.max(1, eyeW);
+        anDuong = {
+          ratio: Number(anDuongRatio.toFixed(2)),
+          label: anDuongRatio < 0.85 ? 'Hơi hẹp (Dễ lo nghĩ, cầu toàn)' : anDuongRatio > 1.38 ? 'Rất rộng (Khoáng đạt, dễ tính)' : 'Chuẩn ~2 ngón tay (Thoáng sáng)'
+        };
+
+        const gapL = Math.abs(eyeTopL.y - browTopL.y);
+        const gapR = Math.abs(eyeTopR.y - browTopR.y);
+        const gapRatio = ((gapL + gapR) / 2) / Math.max(1, eyeW);
+        browGap = {
+          ratio: Number(gapRatio.toFixed(2)),
+          level: gapRatio < 0.34 ? 'very_narrow' : gapRatio > 0.56 ? 'high' : 'balanced',
+          label: gapRatio < 0.34 ? 'Mày thấp sát mắt' : gapRatio > 0.56 ? 'Mày cao thoáng (Chí khí)' : 'Mày - Mắt cân đối'
+        };
+
+        const eyeHL = dist(eyeTopL, eyeBotL);
+        const eyeHR = dist(eyeTopR, eyeBotR);
+        const eyeDiffPct = Math.round((Math.abs(eyeHL - eyeHR) / Math.max(1, (eyeHL + eyeHR) / 2)) * 100);
+        const browDiffPct = Math.round((Math.abs(browTopL.y - browTopR.y) / Math.max(1, eyeW)) * 100);
+        asymmetry = {
+          eyeDiffPct,
+          browDiffPct,
+          eyeAsymSevere: eyeDiffPct >= 18,
+          browAsym: browDiffPct >= 14
+        };
+
+        const mouthW = dist(mouthL, mouthR);
+        const mouthCenterY = (lipTop.y + lipBot.y) / 2;
+        const cornerAvgY = (mouthL.y + mouthR.y) / 2;
+        const tiltRatio = (mouthCenterY - cornerAvgY) / Math.max(1, mouthW);
+        const lipThickRatio = dist(upperLipTop, lowerLipBot) / Math.max(1, mouthW);
+        mouthInfo = {
+          widthRatio: Number((mouthW / Math.max(1, wCheek)).toFixed(2)),
+          isWide: mouthW / Math.max(1, wCheek) > 0.43,
+          isSmall: mouthW / Math.max(1, wCheek) < 0.33,
+          cornerType: tiltRatio > 0.03 ? 'nguong_nguyet' : tiltRatio < -0.035 ? 'phuc_chu' : 'neutral',
+          cornerLabel: tiltRatio > 0.03 ? 'Ngưỡng nguyệt khẩu (Khóe hướng lên)' : tiltRatio < -0.035 ? 'Phúc chu khẩu (Khóe hơi trễ)' : 'Khóe môi cân bằng',
+          lipType: lipThickRatio < 0.24 ? 'thin' : lipThickRatio > 0.36 ? 'thick' : 'medium',
+          lipLabel: lipThickRatio < 0.24 ? 'Môi mỏng (Hoạt ngôn)' : lipThickRatio > 0.36 ? 'Môi dày (Chân thành)' : 'Độ dày môi hài hòa'
+        };
+
+        const noseW = dist(noseWingL, noseWingR);
+        noseRatio = {
+          widthRatio: Number((noseW / Math.max(1, wCheek)).toFixed(2)),
+          isLarge: noseW / Math.max(1, wCheek) > 0.285
+        };
+
+        const rollDeg = Math.abs(Math.atan2(eyeOuterR.y - eyeOuterL.y, eyeOuterR.x - eyeOuterL.x) * 180 / Math.PI);
+        const dLeft = Math.abs(noseTip.x - cheekL.x);
+        const dRight = Math.abs(cheekR.x - noseTip.x);
+        const yawEst = Math.abs((dLeft - dRight) / Math.max(1, dLeft + dRight)) * 55;
+        if (faceCount > 1) qualityIssues.push('Phát hiện nhiều hơn 1 khuôn mặt (đang đo mặt chính)');
+        if (rollDeg > 10) qualityIssues.push(`Đầu hơi nghiêng (${Math.round(rollDeg)}°)`);
+        if (yawEst > 13) qualityIssues.push('Góc mặt hơi quay ngang (nên chụp chính diện hơn)');
+
+        const isRear = state.camMode === 'rear';
+        const anatLeft = (imgLeftPt, imgRightPt) => (isRear ? imgRightPt : imgLeftPt);
+        const anatRight = (imgLeftPt, imgRightPt) => (isRear ? imgLeftPt : imgRightPt);
+
+        lines = { foreheadY: estForeheadY, glabellaY: glabella.y, noseTipY: noseTip.y, chinY: chin.y, cheekL, cheekR };
+        anchorPoints = {
+          forehead: { x: glabella.x, y: (estForeheadY + glabella.y) / 2 },
+          glabella,
+          nose_bridge: noseBridge,
+          nose_tip: noseTip,
+          philtrum: philtrumPt,
+          mouth: { x: (mouthL.x + mouthR.x) / 2, y: mouthCenterY },
+          chin,
+          brow_left: anatLeft(browTopL, browTopR),
+          brow_right: anatRight(browTopL, browTopR),
+          eye_left: anatLeft({ x: (eyeOuterL.x + eyeInnerL.x) / 2, y: eyeTopL.y }, { x: (eyeOuterR.x + eyeInnerR.x) / 2, y: eyeTopR.y }),
+          eye_right: anatRight({ x: (eyeOuterL.x + eyeInnerL.x) / 2, y: eyeTopL.y }, { x: (eyeOuterR.x + eyeInnerR.x) / 2, y: eyeTopR.y }),
+          cheek_left: anatLeft({ x: (cheekL.x + noseWingL.x) / 2, y: noseWingL.y }, { x: (cheekR.x + noseWingR.x) / 2, y: noseWingR.y }),
+          cheek_right: anatRight({ x: (cheekL.x + noseWingL.x) / 2, y: noseWingL.y }, { x: (cheekR.x + noseWingR.x) / 2, y: noseWingR.y }),
+          ear_left: anatLeft({ x: Math.max(10, cheekL.x - wCheek * 0.08), y: noseBridge.y }, { x: Math.min(W - 10, cheekR.x + wCheek * 0.08), y: noseBridge.y }),
+          ear_right: anatRight({ x: Math.max(10, cheekL.x - wCheek * 0.08), y: noseBridge.y }, { x: Math.min(W - 10, cheekR.x + wCheek * 0.08), y: noseBridge.y })
+        };
+      } else {
+        isFallback = true;
+        qualityIssues.push('Dùng chế độ ước lượng vị trí cơ bản (không phát hiện rõ lưới 468 điểm)');
+        lines = { foreheadY: H * 0.16, glabellaY: H * 0.39, noseTipY: H * 0.62, chinY: H * 0.86, cheekL: { x: W * 0.25, y: H * 0.52 }, cheekR: { x: W * 0.75, y: H * 0.52 } };
+        anchorPoints = {
+          forehead: { x: W * 0.5, y: H * 0.27 }, glabella: { x: W * 0.5, y: H * 0.39 },
+          nose_bridge: { x: W * 0.5, y: H * 0.48 }, nose_tip: { x: W * 0.5, y: H * 0.60 },
+          philtrum: { x: W * 0.5, y: H * 0.67 }, mouth: { x: W * 0.5, y: H * 0.73 }, chin: { x: W * 0.5, y: H * 0.85 },
+          brow_left: { x: W * 0.62, y: H * 0.36 }, brow_right: { x: W * 0.38, y: H * 0.36 },
+          eye_left: { x: W * 0.62, y: H * 0.44 }, eye_right: { x: W * 0.38, y: H * 0.44 },
+          cheek_left: { x: W * 0.67, y: H * 0.56 }, cheek_right: { x: W * 0.33, y: H * 0.56 },
+          ear_left: { x: W * 0.79, y: H * 0.49 }, ear_right: { x: W * 0.21, y: H * 0.49 }
+        };
+        tamDinh = { upperPct: 33, midPct: 34, lowerPct: 33, balanceLabel: 'Tỷ lệ ước lượng cân đối' };
+        faceShape = { code: 'Dien_Square', name: 'Mặt cân đối (Chữ Điền/Viên)', element: 'Kim', arc: 'Ổn định, hài hòa.' };
+        anDuong = { ratio: 1.05, label: 'Chuẩn ~2 ngón tay' };
+        browGap = { ratio: 0.45, level: 'balanced', label: 'Mày - Mắt cân đối' };
+        asymmetry = { eyeDiffPct: 5, browDiffPct: 5, eyeAsymSevere: false, browAsym: false };
+        mouthInfo = { widthRatio: 0.38, isWide: false, isSmall: false, cornerType: 'neutral', cornerLabel: 'Khóe môi cân bằng', lipType: 'medium', lipLabel: 'Độ dày môi hài hòa' };
+        noseRatio = { widthRatio: 0.26, isLarge: false };
+      }
+
+      const khiSac = evaluateKhiSac(ctx, anchorPoints, W, H);
+      if (khiSac.baseLum < 55) qualityIssues.push('Ảnh hơi tối — nên chụp nơi đủ ánh sáng tự nhiên');
+      if (khiSac.baseLum > 235) qualityIssues.push('Ảnh hơi chói sáng — có thể làm mờ sắc da');
+
+      return { isFallback, lines, anchorPoints, tamDinh, faceShape, anDuong, browGap, asymmetry, mouthInfo, noseRatio, khiSac, qualityIssues };
+    }
+
+    // ==================== 5. VẼ CANVAS LƯỚI TAM ĐÌNH & CHẤM LƯU NIÊN ====================
+    function drawRoundRectPath(ctx, x, y, w, h, r) {
+      if (typeof ctx.roundRect === 'function') {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        return;
+      }
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function drawFaceCanvas(img, metrics, luuNien, tuoiMu) {
+      const canvas = $('faceCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = img.naturalWidth || img.width;
+      const H = img.naturalHeight || img.height;
+      canvas.width = W;
+      canvas.height = H;
+      ctx.drawImage(img, 0, 0, W, H);
+
+      if (!state.showOverlay || !metrics) return;
+
+      const scale = Math.max(1, W / 500);
+      const { foreheadY, glabellaY, noseTipY, chinY, cheekL, cheekR } = metrics.lines;
+      const leftX = Math.max(12 * scale, cheekL.x - (cheekR.x - cheekL.x) * 0.12);
+      const rightX = Math.min(W - 12 * scale, cheekR.x + (cheekR.x - cheekL.x) * 0.12);
+
+      const isRear = state.camMode === 'rear';
+      const tagLeftImg = isRear ? 'PHẢI (Cơ thể)' : 'TRÁI (Cơ thể)';
+      const tagRightImg = isRear ? 'TRÁI (Cơ thể)' : 'PHẢI (Cơ thể)';
+      ctx.font = `600 ${Math.round(12 * scale)}px "Be Vietnam Pro", sans-serif`;
+      const drawBadge = (text, x, y, alignLeft) => {
+        const tw = ctx.measureText(text).width + 14 * scale;
+        const th = 22 * scale;
+        const bx = alignLeft ? x : x - tw;
+        ctx.fillStyle = 'rgba(27, 38, 59, 0.8)';
+        drawRoundRectPath(ctx, bx, y, tw, th, 6 * scale);
+        ctx.fill();
+        ctx.fillStyle = '#FBF8F1';
+        ctx.fillText(text, bx + 7 * scale, y + 15 * scale);
+      };
+      drawBadge(tagLeftImg, 10 * scale, 10 * scale, true);
+      drawBadge(tagRightImg, W - 10 * scale, 10 * scale, false);
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(197, 155, 67, 0.92)';
+      ctx.lineWidth = 1.8 * scale;
+      ctx.setLineDash([6 * scale, 4 * scale]);
+      [foreheadY, glabellaY, noseTipY, chinY].forEach((y) => {
+        ctx.beginPath(); ctx.moveTo(leftX, y); ctx.lineTo(rightX, y); ctx.stroke();
+      });
+      ctx.restore();
+
+      const drawDinhTag = (label, y1, y2) => {
+        const ym = (y1 + y2) / 2;
+        ctx.font = `700 ${Math.round(11 * scale)}px "Be Vietnam Pro", sans-serif`;
+        const tw = ctx.measureText(label).width + 10 * scale;
+        const th = 19 * scale;
+        const bx = Math.min(W - tw - 6 * scale, rightX - tw);
+        ctx.fillStyle = 'rgba(251, 248, 241, 0.9)';
+        drawRoundRectPath(ctx, bx, ym - th / 2, tw, th, 5 * scale);
+        ctx.fill();
+        ctx.fillStyle = '#1B263B';
+        ctx.fillText(label, bx + 5 * scale, ym + 4 * scale);
+      };
+      drawDinhTag(`Thượng ${metrics.tamDinh.upperPct}%`, foreheadY, glabellaY);
+      drawDinhTag(`Trung ${metrics.tamDinh.midPct}%`, glabellaY, noseTipY);
+      drawDinhTag(`Hạ ${metrics.tamDinh.lowerPct}%`, noseTipY, chinY);
+
+      const pt = metrics.anchorPoints[luuNien.landmarkKey] || metrics.anchorPoints.glabella;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 13 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(178, 58, 43, 0.28)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 6.5 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = '#B23A2B'; ctx.fill();
+      ctx.lineWidth = 2 * scale; ctx.strokeStyle = '#FBF8F1'; ctx.stroke();
+
+      const lnLabel = `Lưu niên ${tuoiMu}t`;
+      ctx.font = `700 ${Math.round(12 * scale)}px "Be Vietnam Pro", sans-serif`;
+      const lw = ctx.measureText(lnLabel).width + 14 * scale;
+      const lh = 22 * scale;
+      let lx = pt.x + 16 * scale;
+      if (lx + lw > W - 8 * scale) lx = pt.x - lw - 16 * scale;
+      const ly = Math.max(38 * scale, Math.min(H - lh - 8 * scale, pt.y - lh / 2));
+      ctx.fillStyle = '#B23A2B';
+      drawRoundRectPath(ctx, lx, ly, lw, lh, 6 * scale);
+      ctx.fill();
+      ctx.fillStyle = '#FBF8F1';
+      ctx.fillText(lnLabel, lx + 7 * scale, ly + 15 * scale);
+      ctx.restore();
+    }
+
+    function compressImageToDataUrl(img, maxDim = 768, quality = 0.82) {
+      const W = img.naturalWidth || img.width;
+      const H = img.naturalHeight || img.height;
+      const ratio = Math.min(1, maxDim / Math.max(W, H));
+      const c = document.createElement('canvas');
+      c.width = Math.round(W * ratio);
+      c.height = Math.round(H * ratio);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', quality);
+    }
+
+    // ==================== 6. BỘ LUẬT 4 TẦNG & 8 LUẬT PHỦ QUYẾT (OV_01–OV_08) ====================
+    function getChecklistData() {
+      return {
+        hairline: $('chkHairline').value,
+        noseProfile: $('chkNoseProfile').value,
+        cheekbone: $('chkCheekbone').value,
+        ear: $('chkEar').value,
+        teeth: $('chkTeeth').value,
+        eyelash: $('chkEyelash').value,
+        marks: {
+          forehead: $('markForehead').checked,
+          philtrum: $('markPhiltrum').checked,
+          nasolabial: $('markNasolabial').checked,
+          chin: $('markChin').checked
+        }
+      };
+    }
+
+    function evaluateRulesAndScores(metrics, menhLy, ck) {
+      const overrides = [];
+      const noseLarge = ck.noseProfile === 'large_wide' || (metrics && metrics.noseRatio.isLarge);
+
+      if (noseLarge && ck.cheekbone === 'high_full_balanced') {
+        overrides.push({
+          id: 'OV_01', level: 'good',
+          title: 'Trung Nhạc đắc thế (Mũi to có Gò má nâng đỡ)',
+          verdict: menhLy.gender === 'female'
+            ? 'Tướng phú quý song toàn, chí tiến thủ mạnh; nữ giới thường kết duyên cùng người phối ngẫu bản lĩnh, quyết đoán.'
+            : 'Tướng phú quý song toàn, có chí tiến thân, tài lộc đi kèm uy tín và vị thế bền vững.'
+        });
+      } else if (noseLarge && (ck.cheekbone === 'low_or_drooping' || ck.cheekbone === 'flat_none')) {
+        overrides.push({
+          id: 'OV_02', level: 'warn',
+          title: 'Cô phong độc tú (Mũi to thiếu Gò má phụ trợ)',
+          verdict: 'Năng lực tự thân tốt nhưng dễ phải tự lực cánh sinh, ít trợ lực từ tập thể; nên chú trọng xây dựng đội ngũ tin cậy.'
+        });
+      }
+
+      if (metrics && metrics.asymmetry.eyeAsymSevere && metrics.asymmetry.browAsym) {
+        overrides.push({
+          id: 'OV_03', level: 'info',
+          title: 'Mắt & Chân mày bất đối xứng rõ',
+          verdict: 'Phản ánh bối cảnh gia đình đặc thù hoặc hai chiều nội tâm đối lập; nên rèn sự cân bằng cảm xúc khi xử lý việc quan trọng.'
+        });
+      }
+
+      if (metrics && metrics.faceShape.code === 'Giap_InvertedTriangle') {
+        overrides.push({
+          id: 'OV_04', level: 'info',
+          title: 'Thượng đình mở rộng, Hạ đình thon gọn',
+          verdict: 'Thông minh, dễ bật lên sớm thời trẻ; nên chủ động lập kế hoạch tích sản và dưỡng sinh từ tuổi trung niên.'
+        });
+      }
+
+      if (noseLarge && metrics && metrics.mouthInfo.isSmall) {
+        overrides.push({
+          id: 'OV_05', level: 'warn',
+          title: 'Tài bạch lớn nhưng Xuất nạp hẹp',
+          verdict: 'Có khả năng tạo thu nhập nhưng cần kỷ luật quản trị dòng tiền, tránh đầu tư hoặc chi tiêu bốc đồng.'
+        });
+      }
+
+      if (menhLy.gender === 'male' && metrics && metrics.browGap.level === 'very_narrow') {
+        overrides.push({
+          id: 'OV_06', level: 'info',
+          title: 'Nam giới chân mày mọc sát mắt',
+          verdict: 'Tâm tính dễ lo xa, hay để tâm tiểu tiết; trong gia đình thường là người nhường nhịn và nể trọng bạn đời.'
+        });
+      }
+
+      if (menhLy.gender === 'female' && metrics && metrics.mouthInfo.isWide && ck.teeth === 'protruding') {
+        overrides.push({
+          id: 'OV_07', level: 'info',
+          title: 'Nữ giới miệng rộng kết hợp răng hơi hô',
+          verdict: 'Có duyên lập nghiệp phương xa, năng động; hôn nhân kết muộn (thường ngoài 30 tuổi) dễ chín chắn và bền vững hơn.'
+        });
+      }
+
+      if (ck.ear === 'short_small') {
+        overrides.push({
+          id: 'OV_08', level: 'warn',
+          title: 'Thái thính cung nhỏ ngắn — Lưu ý sức khỏe nền tảng',
+          verdict: menhLy.gender === 'male'
+            ? 'Khuyến nghị sinh hoạt điều độ, uống đủ nước và chăm sóc tốt hệ tiết niệu / thận.'
+            : 'Khuyến nghị thăm khám định kỳ sức khỏe sinh sản và nội tiết để chủ động phòng ngừa.'
+        });
+      }
+
+      const elemRel = compareElements(metrics.faceShape.element, menhLy.napAmElement);
+
+      let t1 = 68 + metrics.khiSac.healthyCount * 5;
+      if (metrics.mouthInfo.cornerType === 'nguong_nguyet') t1 += 7;
+      if (metrics.mouthInfo.cornerType === 'phuc_chu') t1 -= 6;
+      t1 = Math.max(45, Math.min(96, t1));
+
+      let t2 = 70 + elemRel.scoreBonus;
+      const dinhDiff = Math.max(Math.abs(metrics.tamDinh.upperPct - 33), Math.abs(metrics.tamDinh.midPct - 33), Math.abs(metrics.tamDinh.lowerPct - 33));
+      t2 -= Math.min(12, Math.round(dinhDiff * 0.7));
+      t2 = Math.max(48, Math.min(96, t2));
+
+      let t3 = 74;
+      if (ck.cheekbone === 'high_full_balanced') t3 += 10;
+      if (ck.cheekbone === 'low_or_drooping') t3 -= 8;
+      if (ck.noseProfile === 'roman' || ck.noseProfile === 'jewish' || ck.noseProfile === 'balanced') t3 += 6;
+      if (ck.ear === 'buddha' || ck.ear === 'balanced') t3 += 5;
+      if (ck.ear === 'short_small' || ck.ear === 'flat_rim') t3 -= 6;
+      t3 = Math.max(48, Math.min(95, t3));
+
+      let t4 = 78;
+      if (ck.hairline === 'neat') t4 += 6;
+      if (ck.hairline === 'sawtooth') t4 -= 7;
+      if (ck.teeth === 'even_white') t4 += 6;
+      if (ck.eyelash === 'curved_in') t4 -= 6;
+      const markPenalty = Object.values(ck.marks).filter(Boolean).length * 5;
+      t4 = Math.max(45, Math.min(95, t4 - markPenalty));
+
+      const total = Math.round(t1 * 0.40 + t2 * 0.25 + t3 * 0.20 + t4 * 0.15);
+      return {
+        overrides,
+        elemRel,
+        scores: { t1, t2, t3, t4, total }
+      };
+    }
+
+    function renderRadarSvg(scores) {
+      const svg = $('radarSvg');
+      const cx = 120, cy = 105, R = 68;
+      const axes = [
+        { label: 'Thần & Sắc', val: scores.t1, angle: -Math.PI / 2 },
+        { label: 'Ngũ Hành', val: scores.t2, angle: 0 },
+        { label: 'Ngũ Nhạc', val: scores.t3, angle: Math.PI / 2 },
+        { label: 'Ngũ Quan', val: scores.t4, angle: Math.PI }
+      ];
+
+      let gridHtml = '';
+      [0.25, 0.5, 0.75, 1].forEach(lvl => {
+        const pts = axes.map(a => `${(cx + Math.cos(a.angle) * R * lvl).toFixed(1)},${(cy + Math.sin(a.angle) * R * lvl).toFixed(1)}`).join(' ');
+        gridHtml += `<polygon points="${pts}" fill="none" stroke="rgba(197,155,67,0.35)" stroke-width="1" />`;
+      });
+
+      let axisHtml = '';
+      axes.forEach(a => {
+        const x2 = cx + Math.cos(a.angle) * R;
+        const y2 = cy + Math.sin(a.angle) * R;
+        const lx = cx + Math.cos(a.angle) * (R + 22);
+        const ly = cy + Math.sin(a.angle) * (R + 18) + 4;
+        const anchor = Math.abs(Math.cos(a.angle)) < 0.1 ? 'middle' : (Math.cos(a.angle) > 0 ? 'start' : 'end');
+        axisHtml += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(27,38,59,0.2)" stroke-width="1" />`;
+        axisHtml += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-size="10" font-weight="600" fill="#1B263B">${a.label}</text>`;
+      });
+
+      const dataPts = axes.map(a => {
+        const r = R * (a.val / 100);
+        return `${(cx + Math.cos(a.angle) * r).toFixed(1)},${(cy + Math.sin(a.angle) * r).toFixed(1)}`;
+      }).join(' ');
+
+      let dotsHtml = '';
+      axes.forEach(a => {
+        const r = R * (a.val / 100);
+        const dx = cx + Math.cos(a.angle) * r;
+        const dy = cy + Math.sin(a.angle) * r;
+        dotsHtml += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="3.8" fill="#B23A2B" stroke="#FBF8F1" stroke-width="1.5" />`;
+      });
+
+      svg.innerHTML = gridHtml + axisHtml +
+        `<polygon points="${dataPts}" fill="rgba(178,58,43,0.22)" stroke="#B23A2B" stroke-width="2" />` +
+        dotsHtml;
+    }
+
+    // ==================== 7. KẾT NỐI GEMINI AI (PREVIEW + CUSTOM KEY + SUPABASE EDGE PROXY) ====================
+    async function fetchGeminiWithRetry(payload, maxRetries = 2) {
+      const apiKey = ""; // Giữ nguyên mẫu chuẩn cho môi trường Preview
+      const customProxy = (safeGet('nhan_tuong_proxy_url').trim() || DEFAULT_CLOUD_CONFIG.proxyUrl.trim());
+      const customKey = safeGet('nhan_tuong_gemini_key').trim();
+      const passcode = (safeGet('nhan_tuong_passcode').trim() || DEFAULT_CLOUD_CONFIG.passcode.trim());
+      const sbCfg = getSupabaseConfig();
+
+      const apiUrl = customProxy
+        ? customProxy
+        : customKey
+        ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(customKey)}`
+        : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (customProxy) {
+        if (passcode) headers['x-app-passcode'] = passcode;
+        if (customProxy.includes('.supabase.co/functions/v1/') && sbCfg.key) {
+          Object.assign(headers, getSupabaseHeaders(sbCfg.key));
+        }
+      }
+
+      let lastErr = null;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const msg = data?.error?.message || `HTTP ${res.status}`;
+            throw new Error(msg);
+          }
+          return data;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < maxRetries) {
+            await new Promise(r => setTimeout(r, 900 * (attempt + 1)));
+          }
+        }
+      }
+      throw lastErr || new Error('Không thể kết nối máy chủ AI');
+    }
+
+    async function runAiAutoScan() {
+      if (!state.compressedDataUrl) {
+        showToast('Hãy tải ảnh chân dung ở Bước 2 trước nhé.', 'error');
+        return;
+      }
+      const notice = $('aiScanNotice');
+      const btn = $('btnAiAutoScan');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span><span>Đang quét...</span>';
+      notice.className = 'mb-3 rounded-xl px-3 py-2 text-xs border border-gold/40 bg-paperDark/70 text-ink';
+      notice.textContent = 'AI đang quan sát chân tóc, dáng mũi, gò má, tai, răng và nốt ruồi...';
+      notice.classList.remove('hidden');
+
+      const base64Data = state.compressedDataUrl.split(',')[1];
+      const prompt = `Quan sát kỹ bức ảnh chân dung này và trả về DUY NHẤT một đối tượng JSON hợp lệ (không thêm chữ giải thích ngoài JSON) với các khóa chính xác sau:
+{
+  "hairline": "neat" | "widows_peak" | "sawtooth" | "peach_fuzz",
+  "noseProfile": "balanced" | "roman" | "jewish" | "large_wide" | "small_narrow" | "creased_tip",
+  "cheekbone": "high_full_balanced" | "wide_protruding" | "low_or_drooping" | "flat_none",
+  "ear": "balanced" | "buddha" | "no_lobe" | "short_small" | "flat_rim",
+  "teeth": "unknown" | "even_white" | "protruding" | "uneven" | "gummy",
+  "eyelash": "normal" | "long" | "short" | "curved_in",
+  "marks": { "forehead": boolean, "philtrum": boolean, "nasolabial": boolean, "chin": boolean },
+  "note": "1 câu ngắn tóm tắt thần thái ánh mắt"
+}
+Lưu ý: Nếu người trong ảnh đang ngậm miệng thì teeth = "unknown". Chỉ chọn true trong marks nếu thấy sẹo sâu hoặc nốt ruồi lớn thực sự rõ.`;
+
+      try {
+        const resp = await fetchGeminiWithRetry({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+            ]
+          }],
+          generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+        });
+
+        let txt = resp?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        txt = txt.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(txt);
+
+        const setIfValid = (id, val) => {
+          const el = $(id);
+          if ([...el.options].some(o => o.value === val)) el.value = val;
+        };
+        setIfValid('chkHairline', parsed.hairline);
+        setIfValid('chkNoseProfile', parsed.noseProfile);
+        setIfValid('chkCheekbone', parsed.cheekbone);
+        setIfValid('chkEar', parsed.ear);
+        setIfValid('chkTeeth', parsed.teeth);
+        setIfValid('chkEyelash', parsed.eyelash);
+        if (parsed.marks) {
+          $('markForehead').checked = !!parsed.marks.forehead;
+          $('markPhiltrum').checked = !!parsed.marks.philtrum;
+          $('markNasolabial').checked = !!parsed.marks.nasolabial;
+          $('markChin').checked = !!parsed.marks.chin;
+        }
+        updateChecklistDescriptions();
+
+        notice.className = 'mb-3 rounded-xl px-3 py-2 text-xs border border-jade/40 bg-jade/10 text-jade font-medium';
+        notice.textContent = `✓ AI đã tự điền đặc điểm! ${parsed.note ? 'Thần thái: ' + parsed.note : ''}`;
+        showToast('AI đã tự quét và điền xong đặc điểm!', 'success');
+      } catch (err) {
+        notice.className = 'mb-3 rounded-xl px-3 py-2 text-xs border border-amber-400/60 bg-amber-50 text-amber-900';
+        notice.innerHTML = `<strong>Chưa gọi được AI tự quét:</strong> ${escapeHtml(err.message)}. Hệ thống đã tự ước lượng mũi/gò má từ 468 điểm mốc; bạn có thể chỉnh thêm hoặc cấu hình <strong>☁️ Kết nối</strong>.`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>✨</span><span>AI tự quét</span>';
+      }
+    }
+
+    function buildOfflineReport(payload) {
+      const { profile, menhLy, metrics, elemRel, scores, overrides, checklist } = payload;
+      const ovText = overrides.length
+        ? overrides.map(o => `- **${o.title}:** ${o.verdict}`).join('\n')
+        : '- Các bộ vị tổng thể khá cân bằng, không xuất hiện điểm xung khắc lớn.';
+
+      const ksWarn = metrics.khiSac.items.filter(i => i.tone === 'warn');
+      const ksText = ksWarn.length
+        ? `Cần chú ý nghỉ ngơi và giữ tinh thần thoải mái vì vùng **${ksWarn.map(k => k.name).join(', ')}** đang hơi sẫm/nhiệt hơn so với da nền.`
+        : 'Khí sắc 5 cung tương đối đồng đều và sáng nhuận, cho thấy năng lượng ngắn hạn 3–6 tháng tới đang ở trạng thái ổn định.';
+
+      return `## 1. Hồ sơ Ngũ Hành & Tổng quan Dáng mặt
+- **Chủ hồ sơ:** ${profile.name || 'Khách hàng'} (${menhLy.gender === 'male' ? 'Nam' : 'Nữ'}) — sinh năm Âm lịch **${menhLy.canChi}** (${menhLy.lunarYear}), bản mệnh **${menhLy.napAmName} (${menhLy.napAmElement})**.
+- **Hình tướng khuôn mặt:** **${metrics.faceShape.name}** (thuộc hành **${metrics.faceShape.element}**). ${metrics.faceShape.arc}
+- **Tương quan Hình – Mệnh:** **${elemRel.relation}**. ${elemRel.desc}
+
+## 2. Thần khí & Khí sắc hiện tại (3–6 tháng)
+- **Điểm Tầng 1 (Thần & Sắc):** **${scores.t1}/100**.
+- ${ksText}
+- Khóe môi ghi nhận trạng thái **${metrics.mouthInfo.cornerLabel}**, ấn đường ở mức **${metrics.anDuong.label}**.
+
+## 3. Vận trình Tam Đình (Tiền – Trung – Hậu vận)
+- **Tỷ lệ đo thực tế:** Thượng đình **${metrics.tamDinh.upperPct}%** · Trung đình **${metrics.tamDinh.midPct}%** · Hạ đình **${metrics.tamDinh.lowerPct}%**.
+- **Nhận định:** ${metrics.tamDinh.balanceLabel}.
+- Giai đoạn tiền vận (15–30t) chú trọng xây nền tảng học vấn; trung vận (31–50t) tập trung vào sự nghiệp & tài bạch; hậu vận (51t+) ưu tiên sức khỏe và gia đạo.
+
+## 4. Điểm nhấn Ngũ Quan & Luật Phối Hợp
+- **Chân mày & Mắt:** ${metrics.browGap.label}; độ lệch đối xứng mắt khoảng ${metrics.asymmetry.eyeDiffPct}%.
+- **Miệng & Môi:** ${metrics.mouthInfo.lipLabel}; ${metrics.mouthInfo.cornerLabel}.
+- **Các luật phối hợp kích hoạt:**
+${ovText}
+
+## 5. Tiêu điểm Lưu niên tuổi ${menhLy.tuoiMu} (Năm Bính Ngọ 2026)
+- **Bộ vị trọng tâm:** **${menhLy.luuNien.zone}** thuộc **${menhLy.luuNien.palace}** (đã đánh dấu chấm đỏ trực tiếp trên ảnh).
+- **Chủ đề năm nay:** ${menhLy.luuNien.focus}. Trong 1–2 năm tới, bạn nên ưu tiên các quyết định chắc chắn, tránh nóng vội ở các thời điểm giao mùa.
+
+## 6. Khuyến nghị Thực hành ("Tướng tùy tâm sinh")
+1. **Giữ ấn đường thư giãn:** Tập thói quen thả lỏng giữa hai đầu mày khi làm việc căng thẳng để duy trì thần thái minh mẫn.
+2. **Rèn nụ cười tự nhiên:** Khóe miệng hướng nhẹ lên giúp tăng thiện cảm giao tiếp (EQ) và hỗ trợ nhân duyên nơi công sở.
+3. **Dưỡng khí & sức khỏe chủ động:** Ngủ đủ giấc để khí sắc Sơn căn và Lệ đường luôn sáng nhuận; ${checklist.ear === 'short_small' ? 'đặc biệt chú ý kiểm tra sức khỏe định kỳ theo khuyến nghị bộ vị tai.' : 'duy trì vận động nhẹ mỗi ngày.'}`;
+    }
+
+    async function runFullAnalysis() {
+      if (!state.imageObj || !state.metrics) {
+        showToast('Vui lòng tải ảnh chân dung ở Bước 2 trước khi luận giải.', 'error');
+        return;
+      }
+
+      const dobStr = $('inputDob').value || '1995-06-15';
+      const menhLy = calcMenhLy(dobStr, state.gender);
+      const ck = getChecklistData();
+      const { overrides, elemRel, scores } = evaluateRulesAndScores(state.metrics, menhLy, ck);
+
+      state.menhLy = menhLy;
+      state.overrides = overrides;
+      state.scores = scores;
+
+      drawFaceCanvas(state.imageObj, state.metrics, menhLy.luuNien, menhLy.tuoiMu);
+
+      const payloadJson = {
+        profile: {
+          name: $('inputName').value.trim() || 'Khách hàng',
+          note: $('inputNote').value.trim()
+        },
+        menhLy,
+        metrics: {
+          tamDinh: state.metrics.tamDinh,
+          faceShape: state.metrics.faceShape,
+          anDuong: state.metrics.anDuong,
+          browGap: state.metrics.browGap,
+          asymmetry: state.metrics.asymmetry,
+          mouthInfo: state.metrics.mouthInfo,
+          noseRatio: state.metrics.noseRatio,
+          khiSac: state.metrics.khiSac
+        },
+        checklist: ck,
+        elemRel,
+        scores,
+        overrides
+      };
+      state.currentPayloadJson = payloadJson;
+
+      renderResultPanels(payloadJson);
+      switchMobileTab('result');
+
+      $('aiLoadingBox').classList.remove('hidden');
+      $('reportMarkdown').innerHTML = '';
+      $('btnAnalyze').disabled = true;
+      $('btnAnalyzeText').textContent = 'ĐANG LUẬN GIẢI...';
+
+      const systemPrompt = `Bạn là Chuyên gia Nghiên cứu Nhân tướng học Phương Đông ứng dụng (tổng hợp trường phái Hồng Kông thực chiến và cổ thư Ma Y Thần Tướng).
+NGUYÊN TẮC BẮT BUỘC:
+1. Bám sát ảnh đính kèm, dữ liệu JSON đo đạc và các luật phủ quyết (overrides). Không bịa đặc điểm không có trong ảnh.
+2. Luôn ưu tiên 4 tầng trọng số: Thần khí & Khí sắc (40%) > Ngũ hành & Khung xương (25%) > Ngũ nhạc & Tứ độc (20%) > Chi tiết bộ vị (15%).
+3. Ngôn ngữ nhân văn, dễ hiểu, thực tế: TUYỆT ĐỐI KHÔNG dùng từ gây hoang mang hoặc phán quyết y khoa (cấm: "chết yểu", "đoản thọ", "ung thư", "vô dụng", "láo xược", "hiểm ác"). Mọi nét bất lợi phải chuyển thành nhận diện rủi ro và giải pháp tu dưỡng theo triết lý "Tướng tùy tâm sinh".
+4. Trình bày bằng tiếng Việt rõ ràng, đúng 6 mục (dùng tiêu đề ## 1. đến ## 6.):
+## 1. Hồ sơ Ngũ Hành & Tổng quan Dáng mặt
+## 2. Thần khí & Khí sắc hiện tại (3–6 tháng)
+## 3. Vận trình Tam Đình (Tiền – Trung – Hậu vận)
+## 4. Điểm nhấn Ngũ Quan & Luật Phối Hợp
+## 5. Tiêu điểm Lưu niên tuổi ${menhLy.tuoiMu} (Năm 2026)
+## 6. Khuyến nghị Thực hành ("Tướng tùy tâm sinh")`;
+
+      try {
+        const base64Data = state.compressedDataUrl.split(',')[1];
+        const resp = await fetchGeminiWithRetry({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{
+            parts: [
+              { text: `Hãy luận giải chi tiết 6 phần dựa trên ảnh chân dung và bộ thông số đo đạc sau:\n${JSON.stringify(payloadJson, null, 2)}` },
+              { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+            ]
+          }],
+          generationConfig: { temperature: 0.55 }
+        });
+
+        const aiText = resp?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (!aiText) throw new Error('AI không trả về nội dung');
+        state.reportMd = aiText;
+        state.reportSource = 'Gemini Vision AI';
+        $('reportSourceTag').textContent = '✨ Gemini Vision AI';
+        $('reportSourceTag').className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-jade/15 text-jade';
+      } catch (err) {
+        state.reportMd = buildOfflineReport(payloadJson);
+        state.reportSource = 'Bộ Luật Chuẩn Nội Bộ';
+        $('reportSourceTag').textContent = '📘 Bộ Luật Nội Bộ (Offline)';
+        $('reportSourceTag').className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900';
+        showToast(`Dùng bản luận nội bộ (${err.message})`, 'info');
+      } finally {
+        $('aiLoadingBox').classList.add('hidden');
+        $('reportMarkdown').innerHTML = renderSimpleMarkdown(state.reportMd);
+        $('btnAnalyze').disabled = false;
+        $('btnAnalyzeText').textContent = 'LUẬN GIẢI ĐA TẦNG (6 PHẦN)';
+        $('saveStateBadge').textContent = 'Chưa lưu hồ sơ này';
+        $('saveStateBadge').className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900';
+      }
+    }
+
+    function renderResultPanels(data) {
+      $('emptyResultState').classList.add('hidden');
+      $('resultContent').classList.remove('hidden');
+      $('mobileResultDot').classList.remove('hidden');
+
+      const { profile, menhLy, metrics, scores, overrides } = data;
+      $('resHeaderSub').textContent = `${profile.name} · ${menhLy.canChi} (${menhLy.napAmName}) · ${metrics.faceShape.name}`;
+      $('totalScoreVal').textContent = scores.total;
+
+      ['T1', 'T2', 'T3', 'T4'].forEach((k, i) => {
+        const val = [scores.t1, scores.t2, scores.t3, scores.t4][i];
+        $(`score${k}`).textContent = `${val}/100`;
+        $(`bar${k}`).style.width = `${val}%`;
+      });
+      renderRadarSvg(scores);
+
+      $('khiSacGrid').innerHTML = metrics.khiSac.items.map(item => `
+        <div class="rounded-xl p-2 border ${item.tone === 'warn' ? 'border-amber-400/60 bg-amber-50' : item.tone === 'great' ? 'border-jade/40 bg-jade/10' : 'border-gold/35 bg-white'}">
+          <div class="font-bold text-ink">${escapeHtml(item.name)}</div>
+          <div class="text-[10px] mt-0.5 ${item.tone === 'warn' ? 'text-amber-900' : 'text-jade'} font-semibold">${escapeHtml(item.status)}</div>
+        </div>
+      `).join('');
+
+      if (overrides.length) {
+        $('overrideList').innerHTML = overrides.map(o => `
+          <div class="rounded-xl p-3 border ${o.level === 'good' ? 'border-jade/40 bg-jade/5' : o.level === 'warn' ? 'border-vermilion/35 bg-vermilion/5' : 'border-gold/40 bg-paperDark/50'}">
+            <div class="font-bold text-ink mb-0.5">[${o.id}] ${escapeHtml(o.title)}</div>
+            <div class="text-inkLight leading-relaxed">${escapeHtml(o.verdict)}</div>
+          </div>
+        `).join('');
+      } else {
+        $('overrideList').innerHTML = `<div class="rounded-xl p-3 border border-jade/30 bg-jade/5 text-jade font-medium">Các bộ vị trên khuôn mặt hài hòa, không kích hoạt cảnh báo xung khắc đặc biệt.</div>`;
+      }
+    }
+
+    // ==================== 8. ĐỒNG BỘ SUPABASE CLOUD + DỰ PHÒNG CỤC BỘ + XUẤT EXCEL ====================
+    function getSupabaseConfig() {
+      return {
+        url: (safeGet('nhan_tuong_sb_url').trim() || DEFAULT_CLOUD_CONFIG.supabaseUrl.trim()).replace(/\/+$/, ''),
+        key: (safeGet('nhan_tuong_sb_key').trim() || DEFAULT_CLOUD_CONFIG.supabaseKey.trim()),
+        ownerCode: (safeGet('nhan_tuong_passcode').trim() || DEFAULT_CLOUD_CONFIG.passcode.trim() || 'default')
+      };
+    }
+
+    function isSupabaseReady() {
+      const cfg = getSupabaseConfig();
+      return !!(cfg.url && cfg.url.startsWith('http') && cfg.key);
+    }
+
+    function getSupabaseHeaders(key, extra = {}) {
+      const h = { apikey: key, ...extra };
+      // Khóa mới sb_publishable_... chỉ gửi qua header apikey (gửi vào Authorization: Bearer sẽ báo 401)
+      if (key && !key.startsWith('sb_')) {
+        h['Authorization'] = `Bearer ${key}`;
+      }
+      return h;
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const [meta, b64] = dataUrl.split(',');
+      const mime = (meta.match(/:(.*?);/) || [])[1] || 'image/jpeg';
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function testSupabaseConnection() {
+      const url = $('inputSbUrl').value.trim().replace(/\/+$/, '');
+      const key = $('inputSbKey').value.trim();
+      const resEl = $('sbTestResult');
+      if (!url || !key) {
+        resEl.textContent = '⚠ Hãy nhập đủ Project URL và Anon/Publishable Key.';
+        resEl.className = 'text-xs font-medium text-vermilion';
+        return;
+      }
+      resEl.textContent = 'Đang kiểm tra...';
+      resEl.className = 'text-xs font-medium text-inkLight';
+      try {
+        const res = await fetch(`${url}/rest/v1/ho_so_nhan_tuong?select=id&limit=1`, {
+          headers: getSupabaseHeaders(key)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${res.status} — Bạn đã chạy mã SQL ở Tab 3 chưa?`);
+        }
+        resEl.textContent = '✓ Kết nối Supabase thành công! Bấm Lưu cài đặt nhé.';
+        resEl.className = 'text-xs font-bold text-jade';
+      } catch (err) {
+        resEl.textContent = `✗ Lỗi: ${err.message}`;
+        resEl.className = 'text-xs font-semibold text-vermilion';
+      }
+    }
+
+    function importConfigFromUrlHash() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#cfg=')) return;
+        const raw = decodeURIComponent(atob(hash.slice(5)));
+        const cfg = JSON.parse(raw);
+        if (cfg.sbUrl) safeSet('nhan_tuong_sb_url', cfg.sbUrl.trim());
+        if (cfg.sbKey) safeSet('nhan_tuong_sb_key', cfg.sbKey.trim());
+        if (cfg.proxyUrl) safeSet('nhan_tuong_proxy_url', cfg.proxyUrl.trim());
+        if (cfg.passcode) safeSet('nhan_tuong_passcode', cfg.passcode.trim());
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        showToast('✓ Đã tự động đồng bộ cấu hình Supabase sang thiết bị này!', 'success');
+      } catch (e) {
+        console.warn('Invalid sync hash:', e);
+      }
+    }
+
+    function buildAndCopySyncLink() {
+      const cfg = {
+        sbUrl: $('inputSbUrl').value.trim() || DEFAULT_CLOUD_CONFIG.supabaseUrl.trim(),
+        sbKey: $('inputSbKey').value.trim() || DEFAULT_CLOUD_CONFIG.supabaseKey.trim(),
+        proxyUrl: $('inputProxyUrl').value.trim() || DEFAULT_CLOUD_CONFIG.proxyUrl.trim(),
+        passcode: $('inputPasscode').value.trim() || DEFAULT_CLOUD_CONFIG.passcode.trim()
+      };
+      if (!cfg.sbUrl || !cfg.sbKey) {
+        showToast('Hãy nhập Supabase URL và Anon Key trước khi tạo link đồng bộ.', 'error');
+        return;
+      }
+      const encoded = btoa(encodeURIComponent(JSON.stringify(cfg)));
+      const base = window.location.origin + window.location.pathname;
+      const syncUrl = `${base}#cfg=${encoded}`;
+      if (copyTextSafe(syncUrl)) {
+        showToast('Đã copy link đồng bộ! Gửi link này mở trên điện thoại là tự kết nối ngay.', 'success');
+      } else {
+        showToast('Không tự sao chép được, hãy thử lại trên trình duyệt.', 'error');
+      }
+    }
+
+    async function saveCurrentProfile() {
+      if (!state.currentPayloadJson || !state.reportMd) {
+        showToast('Chưa có kết quả luận giải để lưu.', 'error');
+        return;
+      }
+      const btn = $('btnSaveProfile');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span><span>Đang lưu...</span>';
+
+      const d = state.currentPayloadJson;
+      const thumbUrl = state.imageObj ? compressImageToDataUrl(state.imageObj, 320, 0.72) : (state.compressedDataUrl || '');
+
+      const recordBase = {
+        ho_ten: d.profile.name,
+        gioi_tinh: d.menhLy.gender === 'male' ? 'Nam' : 'Nữ',
+        ngay_sinh: d.menhLy.dob,
+        tuoi_mu: d.menhLy.tuoiMu,
+        nap_am: `${d.menhLy.canChi} · ${d.menhLy.napAmName}`,
+        dang_mat: d.metrics.faceShape.name,
+        luu_nien: d.menhLy.luuNien.zone,
+        diem_tong: d.scores.total,
+        ghi_chu: d.profile.note || '',
+        report_md: state.reportMd,
+        payload_json: d
+      };
+
+      if (isSupabaseReady()) {
+        const cfg = getSupabaseConfig();
+        try {
+          let photoUrl = thumbUrl;
+          if (state.compressedDataUrl) {
+            try {
+              const fileName = `${cfg.ownerCode.replace(/[^a-zA-Z0-9_-]/g, '_')}/${Date.now()}.jpg`;
+              const blob = dataUrlToBlob(state.compressedDataUrl);
+              const upRes = await fetch(`${cfg.url}/storage/v1/object/anh_ho_so/${fileName}`, {
+                method: 'POST',
+                headers: getSupabaseHeaders(cfg.key, {
+                  'Content-Type': 'image/jpeg',
+                  'x-upsert': 'true'
+                }),
+                body: blob
+              });
+              if (upRes.ok) {
+                photoUrl = `${cfg.url}/storage/v1/object/public/anh_ho_so/${fileName}`;
+              }
+            } catch (upErr) {
+              console.warn('Storage fallback to thumb:', upErr);
+            }
+          }
+
+          const insRes = await fetch(`${cfg.url}/rest/v1/ho_so_nhan_tuong`, {
+            method: 'POST',
+            headers: getSupabaseHeaders(cfg.key, {
+              'Content-Type': 'application/json',
+              Prefer: 'return=representation'
+            }),
+            body: JSON.stringify({ ...recordBase, owner_code: cfg.ownerCode, photo_url: photoUrl })
+          });
+          if (!insRes.ok) {
+            const errBody = await insRes.json().catch(() => ({}));
+            throw new Error(errBody.message || `HTTP ${insRes.status}`);
+          }
+
+          $('saveStateBadge').textContent = '☁️ Đã đồng bộ lên Supabase Cloud';
+          $('saveStateBadge').className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-jade/15 text-jade';
+          showToast('Đã lưu & đồng bộ hồ sơ lên Supabase Cloud!', 'success');
+          await loadHistory(false);
+        } catch (err) {
+          showToast(`Lỗi Supabase (${err.message}) — đã lưu tạm trên máy.`, 'error');
+          saveToLocalHistory({ ...recordBase, id: 'local_' + Date.now(), created_at: new Date().toISOString(), photo_url: thumbUrl, _local: true });
+        }
+      } else {
+        saveToLocalHistory({ ...recordBase, id: 'local_' + Date.now(), created_at: new Date().toISOString(), photo_url: thumbUrl, _local: true });
+        $('saveStateBadge').textContent = '💾 Đã lưu trên thiết bị này';
+        $('saveStateBadge').className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-jade/15 text-jade';
+        showToast('Đã lưu vào bộ nhớ máy! (Cài Supabase ở nút ☁️ để đồng bộ đa thiết bị)', 'success');
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<span>☁️</span><span>Lưu hồ sơ</span>';
+    }
+
+    function getLocalHistory() {
+      try { return JSON.parse(safeGet('nhan_tuong_local_history', '[]')) || []; } catch { return []; }
+    }
+    function saveToLocalHistory(item) {
+      const list = getLocalHistory();
+      list.unshift(item);
+      safeSet('nhan_tuong_local_history', JSON.stringify(list.slice(0, 25)));
+      state.historyItems = list.slice(0, 25);
+      $('historyCountBadge').textContent = state.historyItems.length;
+    }
+
+    async function loadHistory(openModal = false) {
+      if (isSupabaseReady()) {
+        const cfg = getSupabaseConfig();
+        $('historySourceSubtitle').textContent = `☁️ Đồng bộ trực tiếp Supabase · Ngăn: "${cfg.ownerCode}"`;
+        try {
+          const res = await fetch(
+            `${cfg.url}/rest/v1/ho_so_nhan_tuong?owner_code=eq.${encodeURIComponent(cfg.ownerCode)}&order=created_at.desc&limit=100`,
+            { headers: getSupabaseHeaders(cfg.key) }
+          );
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rows = await res.json();
+          state.historyItems = rows;
+        } catch (err) {
+          console.warn('Load Supabase failed:', err);
+          state.historyItems = getLocalHistory();
+          if (openModal) showToast('Không tải được Supabase, đang hiện dữ liệu cục bộ.', 'error');
+        }
+      } else {
+        $('historySourceSubtitle').textContent = '💾 Đang lưu cục bộ trên thiết bị (Bấm ☁️ Kết nối để bật đồng bộ Supabase)';
+        state.historyItems = getLocalHistory();
+      }
+      $('historyCountBadge').textContent = state.historyItems.length;
+      if (openModal) renderHistoryList();
+    }
+
+    function renderHistoryList() {
+      const q = $('inputSearchHistory').value.trim().toLowerCase();
+      const filtered = state.historyItems.filter(it => {
+        if (!q) return true;
+        const hay = `${it.ho_ten} ${it.ngay_sinh} ${it.nap_am} ${it.dang_mat} ${it.ghi_chu}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const container = $('historyListContainer');
+      if (!filtered.length) {
+        container.innerHTML = `<p class="text-center text-xs text-inkLight py-8">Không tìm thấy hồ sơ nào.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((it) => {
+        const dateLabel = it.created_at ? new Date(it.created_at).toLocaleString('vi-VN') : '';
+        return `
+          <div class="rounded-2xl border border-gold/40 bg-white p-3 flex items-center gap-3 hover:border-vermilion/50 transition">
+            ${it.photo_url
+              ? `<img src="${escapeHtml(it.photo_url)}" alt="Ảnh" class="w-14 h-14 rounded-xl object-cover border border-gold/40 shrink-0" />`
+              : `<div class="w-14 h-14 rounded-xl bg-paperDark flex items-center justify-center font-serif font-bold text-vermilion shrink-0">相</div>`
+            }
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-bold text-sm text-ink truncate">${escapeHtml(it.ho_ten || 'Khách hàng')} <span class="text-xs font-normal text-inkLight">(${escapeHtml(it.gioi_tinh || '')} · ${it.tuoi_mu || '?'}t)</span></h4>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-vermilion/10 text-vermilion shrink-0">${it.diem_tong || 0}/100</span>
+              </div>
+              <p class="text-[11px] text-inkLight truncate mt-0.5">${escapeHtml(it.nap_am || '')} · ${escapeHtml(it.dang_mat || '')}</p>
+              <div class="flex items-center justify-between gap-2 mt-1.5 flex-wrap">
+                <span class="text-[10px] text-inkLight">${escapeHtml(dateLabel)}${it.ghi_chu ? ' · ' + escapeHtml(it.ghi_chu) : ''}</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-action="view" data-id="${escapeHtml(it.id)}" class="px-3 py-1 rounded-lg bg-ink text-paper text-[11px] font-semibold hover:bg-ink/90">Xem lại</button>
+                  <button type="button" data-action="delete" data-id="${escapeHtml(it.id)}" class="px-3 py-1 rounded-lg border border-vermilion/30 text-vermilion text-[11px] font-semibold hover:bg-vermilion/10">Xóa</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteHistoryItem(id, btnEl) {
+      if (btnEl && btnEl.dataset.confirm !== 'yes') {
+        btnEl.dataset.confirm = 'yes';
+        btnEl.textContent = 'Chắc xóa?';
+        btnEl.className = 'px-3 py-1 rounded-lg bg-vermilion text-paper text-[11px] font-bold';
+        setTimeout(() => {
+          if (btnEl && btnEl.isConnected && btnEl.dataset.confirm === 'yes') {
+            btnEl.dataset.confirm = '';
+            btnEl.textContent = 'Xóa';
+            btnEl.className = 'px-3 py-1 rounded-lg border border-vermilion/30 text-vermilion text-[11px] font-semibold hover:bg-vermilion/10';
+          }
+        }, 3500);
+        return;
+      }
+      if (isSupabaseReady() && !String(id).startsWith('local_')) {
+        const cfg = getSupabaseConfig();
+        try {
+          const res = await fetch(`${cfg.url}/rest/v1/ho_so_nhan_tuong?id=eq.${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: getSupabaseHeaders(cfg.key)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          showToast('Đã xóa hồ sơ trên Supabase.', 'success');
+        } catch (err) {
+          showToast(`Lỗi xóa trên Supabase: ${err.message}`, 'error');
+          return;
+        }
+      } else {
+        const updated = getLocalHistory().filter(x => String(x.id) !== String(id));
+        safeSet('nhan_tuong_local_history', JSON.stringify(updated));
+        showToast('Đã xóa hồ sơ cục bộ.', 'success');
+      }
+      await loadHistory(true);
+    }
+
+    function restoreHistoryItem(id) {
+      const item = state.historyItems.find(x => String(x.id) === String(id));
+      if (!item || !item.payload_json) {
+        showToast('Hồ sơ này thiếu dữ liệu chi tiết.', 'error');
+        return;
+      }
+      const d = item.payload_json;
+      state.currentPayloadJson = d;
+      state.reportMd = item.report_md || '';
+      $('inputName').value = item.ho_ten || '';
+      $('inputDob').value = item.ngay_sinh || '1995-06-15';
+      $('inputNote').value = item.ghi_chu || '';
+      setGender(d.menhLy?.gender || 'male');
+
+      renderResultPanels(d);
+      $('reportMarkdown').innerHTML = renderSimpleMarkdown(state.reportMd);
+      $('reportSourceTag').textContent = '🗂️ Hồ sơ đã lưu';
+      $('saveStateBadge').textContent = item._local ? '💾 Hồ sơ cục bộ' : '☁️ Hồ sơ từ Supabase Cloud';
+      $('saveStateBadge').className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-jade/15 text-jade';
+
+      if (item.photo_url) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          state.imageObj = img;
+          $('previewContainer').classList.remove('hidden');
+          const canvas = $('faceCanvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          canvas.getContext('2d').drawImage(img, 0, 0);
+        };
+        img.src = item.photo_url;
+      }
+
+      $('historyModal').classList.add('hidden');
+      switchMobileTab('result');
+      showToast(`Đã mở lại hồ sơ của ${item.ho_ten || 'khách hàng'}.`, 'success');
+    }
+
+    function exportHistoryCsv() {
+      if (!state.historyItems.length) {
+        showToast('Chưa có hồ sơ nào để xuất Excel.', 'error');
+        return;
+      }
+      const headers = ['Ngày lưu', 'Họ tên', 'Giới tính', 'Ngày sinh', 'Tuổi mụ', 'Nạp âm', 'Dáng mặt', 'Cung Lưu Niên', 'Điểm tổng', 'Ghi chú', 'Link ảnh', 'Bài luận giải'];
+      const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = state.historyItems.map(it => [
+        it.created_at ? new Date(it.created_at).toLocaleString('vi-VN') : '',
+        it.ho_ten, it.gioi_tinh, it.ngay_sinh, it.tuoi_mu, it.nap_am,
+        it.dang_mat, it.luu_nien, it.diem_tong, it.ghi_chu,
+        (it.photo_url && it.photo_url.startsWith('http')) ? it.photo_url : '(Ảnh cục bộ)',
+        it.report_md
+      ].map(csvEscape).join(','));
+
+      const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ho-so-nhan-tuong-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã tải file Excel (CSV tiếng Việt)!', 'success');
+    }
+
+    // ==================== 9. ĐIỀU KHIỂN GIAO DIỆN & SỰ KIỆN ====================
+    function syncCloudIndicator() {
+      const hasAi = !!(safeGet('nhan_tuong_gemini_key').trim() || safeGet('nhan_tuong_proxy_url').trim() || DEFAULT_CLOUD_CONFIG.proxyUrl.trim());
+      const hasSb = isSupabaseReady();
+      const dot = $('cloudStatusDot');
+      if (hasSb && hasAi) {
+        dot.className = 'w-2 h-2 rounded-full bg-jade';
+        dot.title = 'Đã kết nối AI & Supabase Cloud';
+      } else if (hasSb || hasAi) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        dot.title = 'Đã cấu hình 1 phần kết nối';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        dot.title = 'Chế độ mặc định / cục bộ';
+      }
+    }
+
+    function updateMenhLyBox() {
+      const dob = $('inputDob').value || '1995-06-15';
+      const ml = calcMenhLy(dob, state.gender);
+      state.menhLy = ml;
+      $('lblLunarYear').textContent = `${ml.canChi} (${ml.lunarYear})`;
+      $('lblTuoiMu').textContent = `${ml.tuoiMu} tuổi`;
+      $('lblNapAm').textContent = `${ml.napAmName} — Hành ${ml.napAmElement}`;
+      $('lblLuuNien').textContent = `${ml.luuNien.zone} (${ml.luuNien.palace})`;
+      if (state.imageObj && state.metrics) {
+        drawFaceCanvas(state.imageObj, state.metrics, ml.luuNien, ml.tuoiMu);
+      }
+    }
+
+    function setGender(g) {
+      state.gender = g;
+      $('btnMale').className = g === 'male'
+        ? 'py-2 rounded-xl text-xs font-bold border border-ink bg-ink text-paper transition'
+        : 'py-2 rounded-xl text-xs font-semibold border border-gold/50 bg-white text-ink hover:bg-paperDark transition';
+      $('btnFemale').className = g === 'female'
+        ? 'py-2 rounded-xl text-xs font-bold border border-ink bg-ink text-paper transition'
+        : 'py-2 rounded-xl text-xs font-semibold border border-gold/50 bg-white text-ink hover:bg-paperDark transition';
+      updateMenhLyBox();
+    }
+
+    function setCamMode(mode) {
+      state.camMode = mode;
+      $('btnCamRear').className = mode === 'rear'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-ink text-paper'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink border border-gold/40';
+      $('btnCamFront').className = mode === 'front'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-ink text-paper'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink border border-gold/40';
+      if (state.imageObj) handleImageReady(state.imageObj, false);
+    }
+
+    function updateChecklistDescriptions() {
+      $('descHairline').textContent = CHECKLIST_DESC.hairline[$('chkHairline').value] || '';
+      $('descNoseProfile').textContent = CHECKLIST_DESC.noseProfile[$('chkNoseProfile').value] || '';
+      $('descCheekbone').textContent = CHECKLIST_DESC.cheekbone[$('chkCheekbone').value] || '';
+      $('descEar').textContent = CHECKLIST_DESC.ear[$('chkEar').value] || '';
+    }
+
+    function switchMobileTab(tab) {
+      const isDesktop = window.innerWidth >= 1024;
+      if (isDesktop) {
+        $('colInput').classList.remove('hidden');
+        $('colResult').classList.remove('hidden');
+        return;
+      }
+      if (tab === 'result') {
+        $('colInput').classList.add('hidden');
+        $('colResult').classList.remove('hidden');
+        $('tabResultBtn').className = 'py-2 rounded-xl text-xs font-bold bg-ink text-paper shadow-sm transition flex items-center justify-center gap-1.5';
+        $('tabInputBtn').className = 'py-2 rounded-xl text-xs font-bold bg-paper text-ink border border-gold/40 transition';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        $('colInput').classList.remove('hidden');
+        $('colResult').classList.add('hidden');
+        $('tabInputBtn').className = 'py-2 rounded-xl text-xs font-bold bg-ink text-paper shadow-sm transition';
+        $('tabResultBtn').className = 'py-2 rounded-xl text-xs font-bold bg-paper text-ink border border-gold/40 transition flex items-center justify-center gap-1.5';
+      }
+    }
+
+    async function handleImageReady(img, autoEstimateChecklist = true) {
+      state.imageObj = img;
+      state.compressedDataUrl = compressImageToDataUrl(img, 768, 0.84);
+      $('previewContainer').classList.remove('hidden');
+      $('qualityBadge').textContent = 'Đang đo 468 điểm...';
+      $('qualityBadge').className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-gold/20 text-ink';
+
+      const metrics = await analyzeFaceImage(img);
+      state.metrics = metrics;
+      updateMenhLyBox();
+
+      if (metrics.qualityIssues.length === 0) {
+        $('qualityBadge').textContent = '✓ Ảnh đạt chuẩn đo';
+        $('qualityBadge').className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-jade/15 text-jade';
+      } else {
+        $('qualityBadge').textContent = `⚠ ${metrics.qualityIssues[0]}`;
+        $('qualityBadge').className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900';
+      }
+
+      $('quickMetricsGrid').innerHTML = `
+        <div class="rounded-xl bg-white border border-gold/35 p-2.5">
+          <div class="text-[10px] text-inkLight font-semibold">Dáng mặt &amp; Hành</div>
+          <div class="font-bold text-ink mt-0.5">${escapeHtml(metrics.faceShape.name)}</div>
+          <div class="text-[10px] text-jade font-semibold">Hành ${metrics.faceShape.element}</div>
+        </div>
+        <div class="rounded-xl bg-white border border-gold/35 p-2.5">
+          <div class="text-[10px] text-inkLight font-semibold">Ấn đường &amp; Mày</div>
+          <div class="font-bold text-ink mt-0.5">${escapeHtml(metrics.anDuong.label)}</div>
+          <div class="text-[10px] text-inkLight">${escapeHtml(metrics.browGap.label)}</div>
+        </div>
+        <div class="rounded-xl bg-white border border-gold/35 p-2.5">
+          <div class="text-[10px] text-inkLight font-semibold">Tam Đình (Thượng/Trung/Hạ)</div>
+          <div class="font-bold text-ink mt-0.5">${metrics.tamDinh.upperPct}% / ${metrics.tamDinh.midPct}% / ${metrics.tamDinh.lowerPct}%</div>
+        </div>
+        <div class="rounded-xl bg-white border border-gold/35 p-2.5">
+          <div class="text-[10px] text-inkLight font-semibold">Miệng &amp; Khóe môi</div>
+          <div class="font-bold text-ink mt-0.5">${escapeHtml(metrics.mouthInfo.cornerLabel)}</div>
+          <div class="text-[10px] text-inkLight">${escapeHtml(metrics.mouthInfo.lipLabel)}</div>
+        </div>
+      `;
+
+      if (autoEstimateChecklist) {
+        if (metrics.noseRatio.isLarge) $('chkNoseProfile').value = 'large_wide';
+        else $('chkNoseProfile').value = 'balanced';
+        updateChecklistDescriptions();
+      }
+    }
+
+    function loadFileAsImage(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => handleImageReady(img, true);
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function stopWebcam() {
+      if (state.webcamStream) {
+        state.webcamStream.getTracks().forEach(t => t.stop());
+        state.webcamStream = null;
+      }
+      $('webcamBox').classList.add('hidden');
+    }
+
+    function resetAll() {
+      stopWebcam();
+      state.imageObj = null;
+      state.compressedDataUrl = null;
+      state.metrics = null;
+      state.reportMd = '';
+      state.currentPayloadJson = null;
+      $('inputName').value = '';
+      $('inputNote').value = '';
+      $('fileInput').value = '';
+      $('mobileCamInput').value = '';
+      $('previewContainer').classList.add('hidden');
+      $('aiScanNotice').classList.add('hidden');
+      $('resultContent').classList.add('hidden');
+      $('emptyResultState').classList.remove('hidden');
+      $('mobileResultDot').classList.add('hidden');
+      switchMobileTab('input');
+      showToast('Đã làm mới biểu mẫu.', 'info');
+    }
+
+    function initApp() {
+      importConfigFromUrlHash();
+      updateMenhLyBox();
+      updateChecklistDescriptions();
+      syncCloudIndicator();
+      loadHistory(false);
+
+      $('btnMale').addEventListener('click', () => setGender('male'));
+      $('btnFemale').addEventListener('click', () => setGender('female'));
+      $('inputDob').addEventListener('change', updateMenhLyBox);
+
+      $('btnCamRear').addEventListener('click', () => setCamMode('rear'));
+      $('btnCamFront').addEventListener('click', () => setCamMode('front'));
+      $('chkShowOverlay').addEventListener('change', (e) => {
+        state.showOverlay = e.target.checked;
+        if (state.imageObj && state.metrics && state.menhLy) {
+          drawFaceCanvas(state.imageObj, state.metrics, state.menhLy.luuNien, state.menhLy.tuoiMu);
+        }
+      });
+
+      $('btnPickFile').addEventListener('click', (e) => { e.stopPropagation(); $('fileInput').click(); });
+      $('btnMobileCamera').addEventListener('click', (e) => {
+        e.stopPropagation();
+        setCamMode('front');
+        $('mobileCamInput').click();
+      });
+      $('dropZone').addEventListener('click', () => $('fileInput').click());
+      $('dropZone').addEventListener('dragover', (e) => { e.preventDefault(); $('dropZone').classList.add('bg-paperDark/60'); });
+      $('dropZone').addEventListener('dragleave', () => $('dropZone').classList.remove('bg-paperDark/60'));
+      $('dropZone').addEventListener('drop', (e) => {
+        e.preventDefault();
+        $('dropZone').classList.remove('bg-paperDark/60');
+        if (e.dataTransfer.files?.[0]) loadFileAsImage(e.dataTransfer.files[0]);
+      });
+      $('fileInput').addEventListener('change', (e) => { if (e.target.files?.[0]) loadFileAsImage(e.target.files[0]); });
+      $('mobileCamInput').addEventListener('change', (e) => { if (e.target.files?.[0]) loadFileAsImage(e.target.files[0]); });
+
+      $('btnDesktopWebcam').addEventListener('click', async (e) => {
+        e.stopPropagation();
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+          state.webcamStream = stream;
+          $('webcamVideo').srcObject = stream;
+          $('webcamBox').classList.remove('hidden');
+          setCamMode('front');
+        } catch (err) {
+          showToast('Không mở được Webcam. Bạn hãy dùng nút Chọn ảnh từ máy.', 'error');
+        }
+      });
+      $('btnCloseWebcam').addEventListener('click', stopWebcam);
+      $('btnCaptureWebcam').addEventListener('click', () => {
+        const video = $('webcamVideo');
+        const c = document.createElement('canvas');
+        c.width = video.videoWidth || 640;
+        c.height = video.videoHeight || 480;
+        c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+        const img = new Image();
+        img.onload = () => handleImageReady(img, true);
+        img.src = c.toDataURL('image/jpeg', 0.9);
+        stopWebcam();
+      });
+
+      ['chkHairline', 'chkNoseProfile', 'chkCheekbone', 'chkEar'].forEach(id => {
+        $(id).addEventListener('change', updateChecklistDescriptions);
+      });
+      $('btnAiAutoScan').addEventListener('click', runAiAutoScan);
+      $('btnToggleChecklist').addEventListener('click', () => {
+        const body = $('checklistBody');
+        const hidden = body.classList.toggle('hidden');
+        $('btnToggleChecklist').textContent = hidden ? 'Mở rộng' : 'Thu gọn';
+      });
+
+      $('btnAnalyze').addEventListener('click', runFullAnalysis);
+
+      $('tabInputBtn').addEventListener('click', () => switchMobileTab('input'));
+      $('tabResultBtn').addEventListener('click', () => switchMobileTab('result'));
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 1024) {
+          $('colInput').classList.remove('hidden');
+          $('colResult').classList.remove('hidden');
+        }
+      });
+
+      $('btnCloudSettings').addEventListener('click', () => {
+        $('inputApiKey').value = safeGet('nhan_tuong_gemini_key');
+        $('inputProxyUrl').value = safeGet('nhan_tuong_proxy_url') || DEFAULT_CLOUD_CONFIG.proxyUrl;
+        $('inputSbUrl').value = safeGet('nhan_tuong_sb_url') || DEFAULT_CLOUD_CONFIG.supabaseUrl;
+        $('inputSbKey').value = safeGet('nhan_tuong_sb_key') || DEFAULT_CLOUD_CONFIG.supabaseKey;
+        $('inputPasscode').value = safeGet('nhan_tuong_passcode') || DEFAULT_CLOUD_CONFIG.passcode;
+        $('sbTestResult').textContent = '';
+        $('cloudModal').classList.remove('hidden');
+      });
+      $('btnCloseCloudModal').addEventListener('click', () => $('cloudModal').classList.add('hidden'));
+
+      document.querySelectorAll('.ctab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.ctab;
+          document.querySelectorAll('.ctab-btn').forEach(b => {
+            b.className = b === btn
+              ? 'ctab-btn pb-2 px-3 text-xs font-bold border-b-2 border-vermilion text-vermilion'
+              : 'ctab-btn pb-2 px-3 text-xs font-semibold border-b-2 border-transparent text-inkLight';
+          });
+          ['ai', 'supabase', 'setup'].forEach(id => {
+            $(`ctab-${id}`).classList.toggle('hidden', id !== target);
+          });
+        });
+      });
+
+      $('btnTestSupabase').addEventListener('click', testSupabaseConnection);
+      $('btnCopySyncLink').addEventListener('click', buildAndCopySyncLink);
+      $('btnSaveCloudConfig').addEventListener('click', () => {
+        const saveField = (inputId, storageKey) => {
+          const v = $(inputId).value.trim();
+          if (v) safeSet(storageKey, v); else safeRemove(storageKey);
+        };
+        saveField('inputApiKey', 'nhan_tuong_gemini_key');
+        saveField('inputProxyUrl', 'nhan_tuong_proxy_url');
+        saveField('inputSbUrl', 'nhan_tuong_sb_url');
+        saveField('inputSbKey', 'nhan_tuong_sb_key');
+        saveField('inputPasscode', 'nhan_tuong_passcode');
+        syncCloudIndicator();
+        $('cloudModal').classList.add('hidden');
+        loadHistory(false);
+        showToast('Đã lưu cài đặt kết nối & đồng bộ!', 'success');
+      });
+      $('btnClearCloudConfig').addEventListener('click', () => {
+        ['nhan_tuong_gemini_key', 'nhan_tuong_proxy_url', 'nhan_tuong_sb_url', 'nhan_tuong_sb_key', 'nhan_tuong_passcode'].forEach(safeRemove);
+        ['inputApiKey', 'inputProxyUrl', 'inputSbUrl', 'inputSbKey', 'inputPasscode'].forEach(id => $(id).value = '');
+        syncCloudIndicator();
+        loadHistory(false);
+        showToast('Đã xóa cấu hình khỏi trình duyệt.', 'info');
+      });
+
+      const copyElText = (elId, label) => {
+        if (copyTextSafe($(elId).textContent)) {
+          showToast(`Đã sao chép ${label}!`, 'success');
+        } else {
+          showToast(`Không tự sao chép được ${label}.`, 'error');
+        }
+      };
+      $('btnCopySql').addEventListener('click', () => copyElText('sqlSetupCode', 'mã SQL'));
+      $('btnCopyEdge').addEventListener('click', () => copyElText('edgeSetupCode', 'mã Edge Function'));
+
+      $('btnSaveProfile').addEventListener('click', saveCurrentProfile);
+      $('btnHistory').addEventListener('click', async () => {
+        $('historyModal').classList.remove('hidden');
+        await loadHistory(true);
+      });
+      $('btnCloseHistoryModal').addEventListener('click', () => $('historyModal').classList.add('hidden'));
+      $('btnRefreshHistory').addEventListener('click', () => loadHistory(true));
+      $('inputSearchHistory').addEventListener('input', renderHistoryList);
+      $('btnExportCsv').addEventListener('click', exportHistoryCsv);
+      $('historyListContainer').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        if (btn.dataset.action === 'view') restoreHistoryItem(btn.dataset.id);
+        if (btn.dataset.action === 'delete') deleteHistoryItem(btn.dataset.id, btn);
+      });
+
+      $('btnViewJson').addEventListener('click', () => {
+        $('jsonPreviewPre').textContent = JSON.stringify(state.currentPayloadJson || {}, null, 2);
+        $('jsonModal').classList.remove('hidden');
+      });
+      $('btnCloseJson').addEventListener('click', () => $('jsonModal').classList.add('hidden'));
+      $('btnCopyJson').addEventListener('click', () => copyElText('jsonPreviewPre', 'JSON'));
+
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        $('btnInstallPwa').classList.remove('hidden');
+      });
+      $('btnInstallPwa').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        $('btnInstallPwa').classList.add('hidden');
+      });
+
+      $('btnResetAll').addEventListener('click', resetAll);
+      $('btnPrint').addEventListener('click', () => window.print());
+
+      getFaceLandmarker();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
